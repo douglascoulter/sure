@@ -29,9 +29,9 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_equal "uncategorized", css_select("section[data-section-key]").first["data-section-key"]
     assert_select "#uncategorized-transactions", text: /#{I18n.t("pages.dashboard.uncategorized.count", count: 6)}/
     assert_select "#uncategorized-transactions a[href=?]", transactions_categorize_path
-    assert_select "#uncategorized-transactions li", count: PagesController::UNCATEGORIZED_WIDGET_LIMIT
-    assert_select "#uncategorized-transactions li", text: /Unsorted 0/
-    assert_select "#uncategorized-transactions li", text: /Unsorted 5|Sorted/, count: 0
+    assert_select "#uncategorized-transactions [data-uncategorized-row]", count: PagesController::UNCATEGORIZED_WIDGET_LIMIT
+    assert_select "#uncategorized-transactions [data-uncategorized-row]", text: /Unsorted 0/
+    assert_select "#uncategorized-transactions [data-uncategorized-row]", text: /Unsorted 5|Sorted/, count: 0
   end
 
   test "dashboard drops the uncategorized widget when everything has a category" do

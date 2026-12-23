@@ -14,9 +14,9 @@
       ) %>
     </div>
 
-    <ul class="py-1.5 shadow-border-xs rounded-lg bg-container text-sm">
+    <div class="py-1.5 shadow-border-xs rounded-lg bg-container text-sm">
       <% entries.each do |entry| %>
-        <li>
+        <div data-uncategorized-row>
           <%= link_to entry_path(entry), class: "focus-ring flex items-center gap-3 mx-3 px-3 py-2.5 rounded-lg hover:bg-container-hover", data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
             <span class="min-w-0 grow">
               <span class="block truncate font-medium text-primary privacy-sensitive"><%= entry.name %></span>
@@ -24,8 +24,8 @@
             </span>
             <span class="shrink-0 whitespace-nowrap font-medium text-primary privacy-sensitive"><%= format_money(-entry.amount_money) %></span>
           <% end %>
-        </li>
+        </div>
       <% end %>
-    </ul>
+    </div>
   </div>
 </div>
