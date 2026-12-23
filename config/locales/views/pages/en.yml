@@ -93,6 +93,12 @@ en:
         apply: "Apply"
       insights_feed:
         title: "Insights"
+      uncategorized:
+        title: "Needs a category"
+        count:
+          one: "1 uncategorized transaction"
+          other: "%{count} uncategorized transactions"
+        categorize: "Categorize"
       cashflow_preview:
         opt_in_title: "Show the new chart"
         opt_in_description: "Compare an experimental Sankey with the chart above. You can turn this off at any time."

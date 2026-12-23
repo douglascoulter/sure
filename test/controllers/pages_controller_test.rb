@@ -15,6 +15,34 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
+  test "dashboard lists the newest uncategorized transactions above a saved order" do
+    Entry.uncategorized_transactions.destroy_all
+    @user.update_dashboard_preferences({ "section_order" => %w[net_worth_chart balance_sheet] })
+    6.times do |i|
+      create_transaction(account: accounts(:depository), name: "Unsorted #{i}", date: i.days.ago.to_date)
+    end
+    create_transaction(account: accounts(:depository), name: "Sorted", category: categories(:food_and_drink))
+
+    get root_path
+
+    assert_response :ok
+    assert_equal "uncategorized", css_select("section[data-section-key]").first["data-section-key"]
+    assert_select "#uncategorized-transactions", text: /#{I18n.t("pages.dashboard.uncategorized.count", count: 6)}/
+    assert_select "#uncategorized-transactions a[href=?]", transactions_categorize_path
+    assert_select "#uncategorized-transactions li", count: PagesController::UNCATEGORIZED_WIDGET_LIMIT
+    assert_select "#uncategorized-transactions li", text: /Unsorted 0/
+    assert_select "#uncategorized-transactions li", text: /Unsorted 5|Sorted/, count: 0
+  end
+
+  test "dashboard drops the uncategorized widget when everything has a category" do
+    Entry.uncategorized_transactions.destroy_all
+
+    get root_path
+
+    assert_response :ok
+    assert_select "section[data-section-key=?]", "uncategorized", count: 0
+  end
+
   test "balance sheet net cash saves the accounts the user picks, including none" do
     patch dashboard_preferences_path, params: {
       preferences: { net_cash_account_ids: [ "", accounts(:depository).id, accounts(:credit_card).id ] }

@@ -1,0 +1,31 @@
+<%# locals: (entries:, total_count:, **args) %>
+
+<div id="uncategorized-transactions" class="px-4 -mt-2">
+  <div class="bg-container-inset rounded-xl p-1 space-y-1">
+    <div class="px-4 py-2 flex items-center justify-between gap-3">
+      <p class="uppercase text-xs font-medium text-secondary"><%= t("pages.dashboard.uncategorized.count", count: total_count) %></p>
+
+      <%= render DS::Link.new(
+        text: t("pages.dashboard.uncategorized.categorize"),
+        href: transactions_categorize_path,
+        variant: "outline",
+        size: "sm",
+        icon: "tag"
+      ) %>
+    </div>
+
+    <ul class="py-1.5 shadow-border-xs rounded-lg bg-container text-sm">
+      <% entries.each do |entry| %>
+        <li>
+          <%= link_to entry_path(entry), class: "focus-ring flex items-center gap-3 mx-3 px-3 py-2.5 rounded-lg hover:bg-container-hover", data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
+            <span class="min-w-0 grow">
+              <span class="block truncate font-medium text-primary privacy-sensitive"><%= entry.name %></span>
+              <span class="block truncate text-secondary"><%= l(entry.date, format: :long) %> · <%= entry.account.name %></span>
+            </span>
+            <span class="shrink-0 whitespace-nowrap font-medium text-primary privacy-sensitive"><%= format_money(-entry.amount_money) %></span>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  </div>
+</div>

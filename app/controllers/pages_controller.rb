@@ -13,6 +13,7 @@ class PagesController < ApplicationController
     # masonry can't backfill (dense placement needs a later card short enough
     # to fit beside it, and none is). Users who pair it manually can go half.
     "insights_feed"      => { col_span: "full",   grow: false, min_height: 0, width_toggle: true },
+    "uncategorized"      => { col_span: "full",   grow: false, min_height: 0, width_toggle: true },
     "cashflow_sankey"    => { col_span: "full",   grow: false, min_height: 384, width_toggle: true },
     "money_flow"         => { col_span: "single", grow: false, min_height: 0,   width_toggle: true },
     "spending_trend"     => { col_span: "single", grow: true,  min_height: 208, width_toggle: true },
@@ -26,6 +27,12 @@ class PagesController < ApplicationController
   # Number of consecutive months (ending at the selected month) shown as
   # bars in the "money_flow" dashboard widget.
   MONEY_FLOW_CHART_MONTHS = 6
+
+  # Most rows the "uncategorized" dashboard widget lists.
+  UNCATEGORIZED_WIDGET_LIMIT = 5
+
+  # Widgets that go above a saved order which doesn't include them yet.
+  LEADING_DASHBOARD_SECTIONS = %w[insights_feed uncategorized].freeze
 
   # Query params that shape what the dashboard shows without being saved
   # anywhere. Customize mode, the period picker and each widget's own month
@@ -173,6 +180,7 @@ class PagesController < ApplicationController
     def dashboard_section_builders
       {
         "insights_feed" => -> { insights_feed_section },
+        "uncategorized" => -> { uncategorized_section },
         "cashflow_sankey" => -> {
           {
             key: "cashflow_sankey",
@@ -296,6 +304,7 @@ class PagesController < ApplicationController
       visible = case key
       when "investment_summary" then investment_summary_available?
       when "insights_feed" then Current.family.insights.visible.exists?
+      when "uncategorized" then uncategorized_entries.exists?
       else @accounts.any?
       end
 
@@ -323,6 +332,29 @@ class PagesController < ApplicationController
         Current.family.currency,
         invested_total: dashboard_income_statement.invested_total(period: @period)
       )
+    end
+
+    def uncategorized_section
+      count = uncategorized_entries.count
+      # Matched by id because account sharing makes the scope DISTINCT, which
+      # Postgres can't combine with the reverse_chronological expression.
+      entries = count.positive? ? Entry.where(id: uncategorized_entries.select(:id)).includes(:account).reverse_chronological.limit(UNCATEGORIZED_WIDGET_LIMIT) : []
+
+      {
+        key: "uncategorized",
+        title: "pages.dashboard.uncategorized.title",
+        partial: "pages/dashboard/uncategorized",
+        layout: section_layout("uncategorized"),
+        locals: { entries: entries, total_count: count },
+        visible: count.positive?,
+        collapsible: true
+      }
+    end
+
+    # The same set the categorize wizard works through, so read-only shares
+    # never list something the user can't categorize.
+    def uncategorized_entries
+      Current.annotatable_entries.uncategorized_transactions
     end
 
     # Preview-gated, and omitted from the section list entirely rather than
@@ -359,15 +391,15 @@ class PagesController < ApplicationController
     end
 
     # The order the dashboard lays its widgets out in: the user's saved order,
-    # then any widget missing from it (future-proofing). The insights feed
-    # leads instead of appending: it's a proactive surface, and appending
-    # would bury it below the fold for every family with a saved order. Users
-    # can still drag it back down — that choice persists.
+    # then any widget missing from it (future-proofing). The insights feed and
+    # the uncategorized list lead instead of appending: both ask for action,
+    # and appending would bury them below the fold for every saved order. Users
+    # can still drag them back down — that choice persists.
     def ordered_dashboard_section_keys
       keys = dashboard_section_builders.keys
       saved = Current.user.dashboard_section_order & keys
       unsaved = keys - saved
-      (unsaved & %w[insights_feed]) + saved + (unsaved - %w[insights_feed])
+      (unsaved & LEADING_DASHBOARD_SECTIONS) + saved + (unsaved - LEADING_DASHBOARD_SECTIONS)
     end
 
     # Resolves a section's layout guardrails, applying the user's height preset
