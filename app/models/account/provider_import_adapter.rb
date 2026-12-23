@@ -928,7 +928,7 @@ class Account::ProviderImportAdapter
       .where(source: source)
       .where(amount: amount)
       .where(currency: currency)
-      .where(date: (date - date_window.days)..date) # Pending must be ON or BEFORE posted date
+      .where("COALESCE(entries.original_date, entries.date) BETWEEN ? AND ?", date - date_window.days, date) # Pending must be ON or BEFORE posted date
       .where(Transaction.pending_sql("transactions"))
       .where(excluded: false)
       .limit(2)
@@ -975,7 +975,7 @@ class Account::ProviderImportAdapter
       .joins("INNER JOIN transactions ON transactions.id = entries.entryable_id AND entries.entryable_type = 'Transaction'")
       .where(source: source)
       .where(currency: currency)
-      .where(date: (date - date_window.days)..date) # Pending ON or BEFORE posted
+      .where("COALESCE(entries.original_date, entries.date) BETWEEN ? AND ?", date - date_window.days, date) # Pending ON or BEFORE posted
       .where("ABS(entries.amount) BETWEEN ? AND ?", min_pending_abs, max_pending_abs)
       .where(Transaction.pending_sql("transactions"))
 
@@ -1040,7 +1040,7 @@ class Account::ProviderImportAdapter
       .joins("INNER JOIN transactions ON transactions.id = entries.entryable_id AND entries.entryable_type = 'Transaction'")
       .where(source: source)
       .where(currency: currency)
-      .where(date: (date - date_window.days)..date)
+      .where("COALESCE(entries.original_date, entries.date) BETWEEN ? AND ?", date - date_window.days, date)
       .where("ABS(entries.amount) BETWEEN ? AND ?", min_pending_abs, max_pending_abs)
       .where(Transaction.pending_sql("transactions"))
 

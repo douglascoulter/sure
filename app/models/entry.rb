@@ -463,6 +463,7 @@ class Entry < ApplicationRecord
   end
 
   def lock_saved_attributes!
+    remember_original_date
     super
     entryable.lock_saved_attributes!
   end
@@ -472,7 +473,7 @@ class Entry < ApplicationRecord
   # column rules start reading later can't be missed.
   RULE_INPUT_IGNORED_COLUMNS = %w[
     updated_at locked_attributes user_modified
-    import_locked reconciled_at reconciled_by_statement_id
+    import_locked reconciled_at reconciled_by_statement_id original_date
   ].freeze
 
   # What rules can read from this transaction. Taken before an edit and passed
@@ -609,6 +610,11 @@ class Entry < ApplicationRecord
 
   def unmark_reconciled!
     update!(reconciled_at: nil, reconciled_by_statement: nil)
+  end
+
+  # True when a user moved the entry away from the date it first had.
+  def date_changed_from_original?
+    original_date.present? && original_date != date
   end
 
   # Checks if entry should be protected from provider sync overwrites.
@@ -1104,6 +1110,17 @@ class Entry < ApplicationRecord
   end
 
   private
+    # Keeps the first date across later edits, and forgets it once the user
+    # moves the entry back.
+    def remember_original_date
+      return unless saved_change_to_date?
+
+      first_date = original_date || date_before_last_save
+      return if first_date.nil?
+
+      update_column(:original_date, (first_date unless first_date == date))
+    end
+
     # Works on the stored row: the loaded transaction may predate the sync
     # that wrote the mark.
     def clear_auto_excluded_pending_mark

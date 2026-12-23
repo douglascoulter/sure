@@ -124,6 +124,7 @@ en:
       none: "(none)"
       note_label: Notes
       note_placeholder: Enter a note
+      original_date: "Original date: %{date}"
       overview: Overview
       settings: Settings
       tags_label: Tags

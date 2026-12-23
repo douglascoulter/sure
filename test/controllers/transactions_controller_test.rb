@@ -124,6 +124,49 @@ class TransactionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[data-money-field-target=operators] button:not([disabled])", count: 0
   end
 
+  test "show allows changing the date of a provider-linked transaction" do
+    entry = create_transaction(amount: 100, name: "Linked", account: accounts(:depository))
+    entry.update!(external_id: "bank-123", source: "plaid")
+
+    get transaction_url(entry), headers: { "Turbo-Frame" => "drawer" }
+
+    assert_response :success
+    assert_select "input[name='entry[date]']:not([disabled])", count: 1
+  end
+
+  test "a changed date on a provider-linked transaction survives the next sync" do
+    account = accounts(:depository)
+    entry = create_transaction(amount: 100, name: "Linked", account: account, date: 5.days.ago.to_date)
+    entry.update!(external_id: "bank-123", source: "plaid")
+    new_date = 10.days.ago.to_date
+
+    patch transaction_url(entry), params: { entry: { date: new_date } }
+
+    assert_no_difference "Entry.count" do
+      Account::ProviderImportAdapter.new(account).import_transaction(
+        external_id: "bank-123", source: "plaid", amount: 100,
+        currency: entry.currency, date: 5.days.ago.to_date, name: "Linked"
+      )
+    end
+
+    assert_equal new_date, entry.reload.date
+  end
+
+  test "changing a date keeps the original until the date is moved back" do
+    original = 5.days.ago.to_date
+    entry = create_transaction(amount: 100, name: "Moved", account: accounts(:depository), date: original)
+
+    patch transaction_url(entry), params: { entry: { date: 10.days.ago.to_date } }
+    patch transaction_url(entry), params: { entry: { date: 12.days.ago.to_date } }
+    assert_equal original, entry.reload.original_date
+
+    get transaction_url(entry), headers: { "Turbo-Frame" => "drawer" }
+    assert_includes response.body, I18n.t("transactions.show.original_date", date: I18n.l(original, format: :long))
+
+    patch transaction_url(entry), params: { entry: { date: original } }
+    assert_nil entry.reload.original_date
+  end
+
   test "show lists split rows in the order they were entered" do
     entry = create_transaction(amount: 100, name: "Split parent", account: accounts(:depository))
     entry.split!([ { name: "Part 1", amount: 60 }, { name: "Part 2", amount: 40 } ])

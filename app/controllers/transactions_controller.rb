@@ -723,7 +723,7 @@ class TransactionsController < ApplicationController
       # A dedicated column, deliberately not external_id/source: those are
       # provider-linkage fields (Entry#linked? = external_id.present?), and
       # reusing them here would make a manual entry look provider-synced -
-      # disabling its date/nature/amount/currency fields in the editor, and
+      # disabling its nature/amount/currency fields in the editor, and
       # hiding it from future provider dedup matching.
       entry_params.merge(idempotency_key: idempotency_key)
     end

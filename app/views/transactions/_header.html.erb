@@ -21,6 +21,11 @@
       <span class="text-sm text-secondary">
         <%= entry.date ? I18n.l(entry.date, format: :long) : "—" %>
       </span>
+      <% if entry.date_changed_from_original? %>
+        <span class="text-xs text-secondary">
+          <%= t("transactions.show.original_date", date: I18n.l(entry.original_date, format: :long)) %>
+        </span>
+      <% end %>
       <% if entry.transaction.pending? %>
         <%= render DS::Pill.new(
           label: t("transactions.transaction.pending"),
