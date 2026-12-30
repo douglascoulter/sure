@@ -22,7 +22,7 @@ class DS::ProgressBar < DesignSystemComponent
       { aria: { hidden: true } }
     end
 
-    opts.except(:class).merge(accessibility, class: class_names("h-1.5 rounded-full bg-container-inset overflow-hidden", opts[:class]))
+    opts.except(:class).merge(accessibility, class: class_names("h-1.5 rounded-full bg-surface-inset overflow-hidden", opts[:class]))
   end
 
   def fill_classes
