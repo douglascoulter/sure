@@ -1,0 +1,19 @@
+<div class="bg-container rounded-xl shadow-border-xs">
+  <%= render DS::EmptyState.new(
+    icon: @total_uncategorized.zero? ? "check-check" : "skip-forward",
+    title: @total_uncategorized.zero? ? t("transactions.categorizes.show.all_done") : t(".skipped", count: @total_uncategorized),
+    description: t(".categorized_this_run", count: @done)
+  ) do |empty_state| %>
+    <% empty_state.with_action do %>
+      <div class="flex flex-wrap justify-center gap-2">
+        <% if @total_uncategorized.positive? %>
+          <%= render DS::Link.new(text: t(".review_skipped"), href: transactions_categorize_path(position: 0)) %>
+          <%= render DS::Link.new(text: t(".transactions"), variant: "outline", href: transactions_path) %>
+        <% else %>
+          <%= render DS::Link.new(text: t(".dashboard"), href: root_path) %>
+          <%= render DS::Link.new(text: t(".transactions"), variant: "outline", href: transactions_path) %>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+</div>

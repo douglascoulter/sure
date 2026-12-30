@@ -99,6 +99,41 @@ class BudgetCategoryTest < ActiveSupport::TestCase
     assert_equal 0, @parent_budget_category.bills_reserved_unconvertible_count
   end
 
+  test "pace spreads the envelope over the days elapsed" do
+    travel_to @budget.start_date + 9 do
+      expected = 1000.to_d * 10 / ((@budget.end_date - @budget.start_date).to_i + 1)
+      @budget.stubs(:budget_category_actual_spending).returns(500)
+      @budget.stubs(:budget_category_bills_paid).returns(0)
+
+      pace = @parent_budget_category.pace
+
+      assert_in_delta expected / 10, pace.percent, 0.1
+      assert_in_delta 500 - expected, pace.difference.amount, 0.01
+    end
+  end
+
+  test "pace counts a paid bill in full from the day it lands" do
+    travel_to @budget.start_date do
+      @budget.stubs(:budget_category_actual_spending).returns(800)
+      @budget.stubs(:budget_category_bills_paid).returns(800)
+
+      pace = @parent_budget_category.pace
+
+      assert_operator pace.difference.amount, :<, 0
+      assert_operator pace.percent, :>, 80
+    end
+  end
+
+  test "pace is absent for a shared subcategory and outside the current period" do
+    travel_to @budget.start_date do
+      assert_nil @subcategory_inheriting_bc.pace
+    end
+
+    travel_to @budget.end_date + 1 do
+      assert_nil @parent_budget_category.pace
+    end
+  end
+
   test "bills_reserved sums obligations in the budget currency" do
     bill = @family.recurring_transactions.create!(
       name: "Groceries plan", account: accounts(:depository), amount: 120,

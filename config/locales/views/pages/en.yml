@@ -86,6 +86,9 @@ en:
         debts: "Debts"
         data_not_available: Data not available for the selected period
         title: Net Worth
+        what_moved_it: Show what moved it
+      net_worth_movements:
+        note: Change in each group's balance, deposits included. Debt that grew counts against net worth.
       no_account_empty_state:
         new_account: New account
         no_account_subtitle: Since no accounts have been added, there's no data to display. Add your first accounts to start viewing dashboard data.

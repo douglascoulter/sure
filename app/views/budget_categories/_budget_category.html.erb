@@ -38,12 +38,31 @@
       </div>
 
       <%# Progress Bar %>
+      <% pace = budget_category.pace %>
       <div class="mb-3">
-        <div class="h-1.5 bg-container-inset rounded-full overflow-hidden">
-          <% bar_color = budget_category.over_budget? ? "bg-destructive" : (budget_category.near_limit? ? "bg-warning" : "bg-success") %>
-          <div class="h-full <%= bar_color %> rounded-full transition-all duration-500"
-            style="inline-size: <%= budget_category.bar_width_percent %>%"></div>
+        <div class="relative">
+          <div class="h-1.5 bg-container-inset rounded-full overflow-hidden">
+            <% bar_color = budget_category.over_budget? ? "bg-destructive" : (budget_category.near_limit? ? "bg-warning" : "bg-success") %>
+            <div class="h-full <%= bar_color %> rounded-full transition-all duration-500"
+              style="inline-size: <%= budget_category.bar_width_percent %>%"></div>
+          </div>
+          <% if pace %>
+            <span class="absolute -top-1 -bottom-1 w-0.5 -ms-px rounded-full bg-current text-primary"
+              style="inset-inline-start: <%= pace.percent %>%"
+              title="<%= t("budget_categories.budget_category.pace.marker") %>"
+              data-pace-marker></span>
+          <% end %>
         </div>
+        <% if pace && !budget_category.over_budget? %>
+          <% amount = format_money(pace.difference.abs) %>
+          <% if pace.difference.amount >= 1 %>
+            <p class="mt-2 text-xs text-warning privacy-sensitive"><%= t("budget_categories.budget_category.pace.ahead", amount: amount) %></p>
+          <% elsif pace.difference.amount <= -1 %>
+            <p class="mt-2 text-xs text-secondary privacy-sensitive"><%= t("budget_categories.budget_category.pace.under", amount: amount) %></p>
+          <% else %>
+            <p class="mt-2 text-xs text-secondary"><%= t("budget_categories.budget_category.pace.on") %></p>
+          <% end %>
+        <% end %>
       </div>
 
       <%# Budget Details %>

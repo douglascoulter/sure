@@ -106,12 +106,52 @@ class Transactions::CategorizesControllerTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "Netflix"
   end
 
-  test "show redirects when position exceeds available groups" do
+  test "show ends on a summary with the skipped count after the last group" do
     create_transaction(account: @account, name: "Starbucks")
 
     get transactions_categorize_url(position: 99)
 
-    assert_redirected_to transactions_url
+    assert_response :success
+    assert_select "p", text: I18n.t("transactions.categorizes.done.skipped", count: 1)
+    assert_select "a[href=?]", transactions_categorize_path(position: 0)
+  end
+
+  test "show keeps progress across a run and reports it when everything is done" do
+    first = create_transaction(account: @account, name: "Starbucks")
+    second = create_transaction(account: @account, name: "Netflix")
+
+    get transactions_categorize_url
+    first.transaction.update!(category: @category)
+    get transactions_categorize_url(position: 0)
+
+    assert_select "[role='progressbar'][aria-valuenow='50']"
+
+    second.transaction.update!(category: @category)
+    get transactions_categorize_url(position: 0)
+
+    assert_select "p", text: I18n.t("transactions.categorizes.done.categorized_this_run", count: 2)
+  end
+
+  test "show suggests the category used before for the same name" do
+    create_transaction(account: @account, name: "Starbucks", category: @category)
+    create_transaction(account: @account, name: "Starbucks")
+
+    get transactions_categorize_url
+
+    assert_select "p", text: I18n.t("transactions.categorizes.show.used_before")
+    assert_select "button[data-categorize-target='suggestion'][value=?]", @category.id
+  end
+
+  test "create says what a new rule will do" do
+    entry = create_transaction(account: @account, name: "Netflix")
+
+    post transactions_categorize_url, params: {
+      position: 0, grouping_key: "Netflix", transaction_type: "expense",
+      entry_ids: [ entry.id ], all_entry_ids: [ entry.id ],
+      category_id: @category.id, create_rule: "1"
+    }
+
+    assert_equal I18n.t("transactions.categorizes.create.rule_created", name: "Netflix", category: @category.name), flash[:notice]
   end
 
   test "requires authentication" do

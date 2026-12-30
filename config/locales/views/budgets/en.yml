@@ -85,6 +85,11 @@ en:
       over_set: "> 100% set"
       percent_set: "%{percent} set"
     budget_category:
+      pace:
+        ahead: "%{amount} ahead of an even pace"
+        marker: "Even pace for today"
+        on: "Right on an even pace"
+        under: "%{amount} under an even pace"
       rolled_over: "+%{amount} rolled over"
     budget_category_form:
       monthly_average: "%{amount}/m avg"

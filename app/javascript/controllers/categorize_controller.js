@@ -11,38 +11,74 @@ export default class extends Controller {
     "groupingKeyHidden",
     "filter",
     "ruleDetails",
+    "suggestion",
   ];
   static values = { assignEntryUrl: String, position: Number, previewRuleUrl: String, transactionType: String };
 
   connect() {
-    this.boundSelectFirst = this.selectFirst.bind(this);
-    document.addEventListener("keydown", this.boundSelectFirst);
+    this.boundHandleKey = this.handleKey.bind(this);
+    document.addEventListener("keydown", this.boundHandleKey);
     this.toggleRuleDetails();
   }
 
   disconnect() {
-    document.removeEventListener("keydown", this.boundSelectFirst);
+    document.removeEventListener("keydown", this.boundHandleKey);
     clearTimeout(this._previewTimer);
   }
 
-  selectFirst(event) {
-    if (event.key !== "Enter") return;
+  // Number keys pick a suggested category; Enter picks the first search match.
+  handleKey(event) {
+    if (event.metaKey || event.ctrlKey || event.altKey || event.repeat) return;
 
-    const tag = event.target.tagName;
-    if (tag === "BUTTON" || tag === "A") return;
+    if (/^[1-9]$/.test(event.key)) {
+      this.pickSuggestion(event);
+    } else if (event.key === "Enter") {
+      this.pickMatch(event);
+    }
+  }
+
+  pickSuggestion(event) {
+    // Only while the search box is empty, so digits can still be typed into it.
+    const inEmptySearch =
+      this.hasFilterTarget &&
+      event.target === this.filterTarget &&
+      this.filterTarget.value === "";
+    if (!inEmptySearch && event.target !== document.body) return;
+
+    const suggestion = this.suggestionTargets[Number(event.key) - 1];
+    if (!suggestion) return;
+
+    event.preventDefault();
+    suggestion.click();
+  }
+
+  pickMatch(event) {
+    if (["BUTTON", "A", "SELECT"].includes(event.target.tagName)) return;
 
     // Don't intercept Enter when the user is confirming an inline filter edit
     if (this.hasFilterInputTarget && event.target === this.filterInputTarget) return;
 
     event.preventDefault();
 
-    const visible = Array.from(
-      this.listTarget.querySelectorAll(".filterable-item")
+    const matches = this.visibleCategories;
+    const searching = this.hasFilterTarget && this.filterTarget.value !== "";
+    if (searching || matches.length === 1) matches[0]?.click();
+  }
+
+  // Rings the category Enter would pick.
+  markFirstMatch() {
+    const first = this.filterTarget.value ? this.visibleCategories[0] : null;
+
+    for (const item of this.listTarget.querySelectorAll(".filterable-item")) {
+      item.classList.toggle("ring-2", item === first);
+      item.classList.toggle("ring-offset-1", item === first);
+    }
+  }
+
+  get visibleCategories() {
+    return Array.from(
+      this.listTarget.querySelectorAll(".filterable-item"),
     ).filter((el) => el.style.display !== "none");
-
-    if (visible.length !== 1) return;
-
-    visible[0].click();
   }
 
   clearFilter(event) {

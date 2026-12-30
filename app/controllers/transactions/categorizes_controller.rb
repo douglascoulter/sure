@@ -12,13 +12,22 @@ class Transactions::CategorizesController < ApplicationController
       offset: @position
     )
 
+    @total_uncategorized = uncategorized_count
+    start_run(@total_uncategorized) if params[:position].nil?
+
     if groups.empty?
-      redirect_to transactions_path, notice: t(".all_done") and return
+      # Arriving with nothing to do goes back to the list; finishing a run, or
+      # skipping past the last group, ends on a summary of it.
+      redirect_to transactions_path, notice: t(".all_done") and return if params[:position].nil?
+
+      @done = run_total(@total_uncategorized) - @total_uncategorized
+      render :done and return
     end
 
     @group      = groups.first
     @categories = Current.family.categories.includes(:parent).alphabetically
-    @total_uncategorized = uncategorized_count
+    @run_total  = run_total(@total_uncategorized)
+    @suggestions = Transaction::CategorySuggestions.new(Current.accessible_entries, @group, categories: @categories)
   end
 
   def create
@@ -40,7 +49,11 @@ class Transactions::CategorizesController < ApplicationController
         category,
         transaction_type: params[:transaction_type]
       )
-      flash[:alert] = t(".rule_creation_failed") if rule.nil?
+      if rule
+        flash[:notice] = t(".rule_created", name: params[:grouping_key], category: category.name)
+      else
+        flash[:alert] = t(".rule_creation_failed")
+      end
     end
 
     respond_to do |format|
@@ -62,7 +75,7 @@ class Transactions::CategorizesController < ApplicationController
           end
           streams << turbo_stream.replace("categorize_remaining",
             partial: "transactions/categorizes/remaining_count",
-            locals: { total_uncategorized: uncategorized_count })
+            locals: progress_locals)
           streams << turbo_stream.replace("categorize_group_summary",
             partial: "transactions/categorizes/group_summary",
             locals: { entries: remaining_entries })
@@ -70,7 +83,7 @@ class Transactions::CategorizesController < ApplicationController
           render turbo_stream: streams
         end
       end
-      format.html { redirect_to transactions_categorize_path(position: @position), notice: t(".categorized", count: count) }
+      format.html { redirect_to transactions_categorize_path(position: @position), notice: flash[:notice] || t(".categorized", count: count) }
     end
   end
 
@@ -113,7 +126,7 @@ class Transactions::CategorizesController < ApplicationController
     else
       streams << turbo_stream.replace("categorize_remaining",
         partial: "transactions/categorizes/remaining_count",
-        locals: { total_uncategorized: uncategorized_count })
+        locals: progress_locals)
       streams << turbo_stream.replace("categorize_group_summary",
         partial: "transactions/categorizes/group_summary",
         locals: { entries: remaining_entries })
@@ -122,6 +135,22 @@ class Transactions::CategorizesController < ApplicationController
   end
 
   private
+
+    # A run starts on arriving from elsewhere in the app, which links here
+    # without a position, and measures progress against the count at that point.
+    def start_run(total)
+      session[:categorize_run_total] = total
+    end
+
+    # Imports during a run can leave more to do than it started with.
+    def run_total(remaining)
+      [ session[:categorize_run_total].to_i, remaining ].max
+    end
+
+    def progress_locals
+      remaining = uncategorized_count
+      { total_uncategorized: remaining, run_total: run_total(remaining) }
+    end
 
     def uncategorized_count
       Current.annotatable_entries.uncategorized_transactions.count

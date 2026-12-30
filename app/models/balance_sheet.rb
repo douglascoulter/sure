@@ -68,6 +68,10 @@ class BalanceSheet
     net_worth_series_builder.net_worth_series(period: period)
   end
 
+  def net_worth_movements(period: Period.last_30_days)
+    NetWorthBreakdownSeriesBuilder.new(family, user: user).movements(period: period)
+  end
+
   def currency
     family.currency
   end

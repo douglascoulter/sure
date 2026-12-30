@@ -1,5 +1,13 @@
-<%= turbo_frame_tag "categorize_remaining" do %>
+<%# locals: (total_uncategorized:, run_total:) %>
+<%= turbo_frame_tag "categorize_remaining", class: "block space-y-2" do %>
+  <% done = run_total - total_uncategorized %>
   <span class="text-sm text-secondary">
+    <%= t("transactions.categorizes.show.progress", done: done, total: run_total) %>
+    &middot;
     <%= t("transactions.categorizes.show.remaining", count: total_uncategorized) %>
   </span>
+  <%= render DS::ProgressBar.new(
+    percent: run_total.zero? ? 0 : done * 100.0 / run_total,
+    label: t("transactions.categorizes.show.progress_label")
+  ) %>
 <% end %>

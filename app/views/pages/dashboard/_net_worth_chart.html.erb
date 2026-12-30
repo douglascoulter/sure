@@ -8,7 +8,21 @@
         <p class="text-primary text-4xl lg:text-5xl font-medium tracking-tight tabular-nums privacy-sensitive <%= "animate-pulse" if balance_sheet.syncing? %>">
           <%= series.trend.current.format %>
         </p>
-        <%= render partial: "shared/trend_change", locals: { trend: series.trend, comparison_label: period.comparison_label } %>
+        <% movements = series.trend.direction.flat? ? [] : balance_sheet.net_worth_movements(period: period) %>
+        <% if movements.any? %>
+          <%= render DS::Disclosure.new(variant: :inline, body_class: "mt-3") do |disclosure| %>
+            <% disclosure.with_summary_content do %>
+              <div class="flex items-center gap-1.5">
+                <%= render partial: "shared/trend_change", locals: { trend: series.trend, comparison_label: period.comparison_label } %>
+                <%= disclosure_chevron %>
+                <span class="sr-only"><%= t(".what_moved_it") %></span>
+              </div>
+            <% end %>
+            <%= render "pages/dashboard/net_worth_movements", movements: movements %>
+          <% end %>
+        <% else %>
+          <%= render partial: "shared/trend_change", locals: { trend: series.trend, comparison_label: period.comparison_label } %>
+        <% end %>
       <% else %>
         <p class="text-sm text-secondary"><%= t(".data_not_available") %></p>
       <% end %>

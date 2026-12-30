@@ -46,6 +46,20 @@ class BalanceSheet::NetWorthBreakdownSeriesBuilderTest < ActiveSupport::TestCase
     end
   end
 
+  test "movements sign each group by its effect on net worth, largest first" do
+    period = Period.custom(start_date: Date.new(2026, 6, 15), end_date: Date.new(2026, 7, 15))
+
+    create_balance(account: @asset_account, date: period.start_date, balance: 5000)
+    create_balance(account: @asset_account, date: period.end_date, balance: 6000)
+    create_balance(account: @liability_account, date: period.start_date, balance: 1000)
+    create_balance(account: @liability_account, date: period.end_date, balance: 2500)
+
+    movements = builder.movements(period: period)
+
+    assert_equal [ CreditCard.display_name, Depository.display_name ], movements.map(&:name)
+    assert_equal [ -1500, 1000 ], movements.map { |movement| movement.change.amount }
+  end
+
   test "includes group metadata and excludes groups with no balances" do
     period = Period.custom(start_date: Date.new(2026, 6, 15), end_date: Date.new(2026, 7, 15))
 

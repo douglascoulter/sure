@@ -25,6 +25,11 @@ class BudgetCategory < ApplicationRecord
 
   NEAR_LIMIT_PERCENT = 90
 
+  # Where spending would stand today if it were spread evenly over the period.
+  # +percent+ places the mark on the bar; +difference+ is positive when
+  # spending has run ahead of it.
+  Pace = Data.define(:percent, :difference)
+
   monetize :budgeted_spending, :available_to_spend, :avg_monthly_expense, :median_monthly_expense, :actual_spending,
            :rolled_over_amount
 
@@ -395,6 +400,29 @@ class BudgetCategory < ApplicationRecord
   def near_limit?
     !over_budget? && percent_of_budget_spent >= NEAR_LIMIT_PERCENT &&
       self.class.near_limit_outside_bills?(spent: actual_spending, bills_paid: bills_paid, available: available_to_spend)
+  end
+
+  # Bills take their full amount from the day they are paid, so only the rest of
+  # the envelope is spread over the period and rent paid on the 1st doesn't read
+  # as overspending. Nil outside the current period, and for a subcategory that
+  # shares its parent's budget and so has no envelope of its own, or for the
+  # uncategorized remainder, which isn't a plan to keep pace with.
+  def pace
+    return nil if self[:category_id].nil?
+    return nil unless budget.current? && budgeted? && !inherits_parent_budget?
+
+    envelope = actual_spending.to_d + available_to_spend.to_d
+    return nil unless envelope.positive?
+
+    reserved = [ self, *subcategories ].sum { |line| line.bills_reserved.amount }
+    flexible = [ envelope - bills_paid.to_d - reserved, 0 ].max
+    elapsed = ((Date.current - budget.start_date).to_i + 1).to_d / ((budget.end_date - budget.start_date).to_i + 1)
+    expected = bills_paid.to_d + flexible * elapsed
+
+    Pace.new(
+      percent: (expected / envelope * 100).clamp(0, 100).round(1),
+      difference: Money.new(actual_spending.to_d - expected, budget.family.currency)
+    )
   end
 
   # Returns hash with suggested daily spending info or nil if not applicable

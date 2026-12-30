@@ -1,0 +1,23 @@
+<%# locals: (movements:) %>
+<% largest = movements.first.change.amount.abs %>
+
+<div id="net-worth-movements" class="max-w-sm space-y-2">
+  <ul class="space-y-2">
+    <% movements.each do |movement| %>
+      <li class="space-y-1">
+        <div class="flex justify-between gap-4 text-sm">
+          <span class="text-secondary truncate"><%= movement.name %></span>
+          <span class="font-medium tabular-nums privacy-sensitive <%= movement.change.positive? ? "text-success" : "text-destructive" %>">
+            <%= "+" if movement.change.positive? %><%= format_money(movement.change, precision: 0) %>
+          </span>
+        </div>
+        <%= render DS::ProgressBar.new(
+          percent: movement.change.amount.abs / largest * 100,
+          tone: movement.change.positive? ? :success : :destructive,
+          class: "privacy-sensitive"
+        ) %>
+      </li>
+    <% end %>
+  </ul>
+  <p class="text-xs text-subdued"><%= t(".note") %></p>
+</div>

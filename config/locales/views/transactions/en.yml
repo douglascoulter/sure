@@ -305,10 +305,26 @@ en:
         rule_description_suffix: "should also get this category."
         no_categories: "No matching categories"
         all_done: "All transactions are categorized"
+        progress: "%{done} of %{total} done"
+        progress_label: "Categorizing progress"
+        used_before: "Used here before"
+        most_used: "Your most used"
+      done:
+        skipped:
+          one: "1 transaction skipped"
+          other: "%{count} transactions skipped"
+        categorized_this_run:
+          zero: "Nothing was categorized this time."
+          one: "You categorized 1 transaction this time."
+          other: "You categorized %{count} transactions this time."
+        review_skipped: "Review skipped"
+        dashboard: "Back to dashboard"
+        transactions: "View transactions"
       create:
         categorized:
           one: "1 transaction categorized"
           other: "%{count} transactions categorized"
+        rule_created: "Rule saved: new transactions with names containing “%{name}” will be filed under %{category}."
         rule_creation_failed: "Transactions categorized, but the rule could not be created (it may already exist)."
       entry_row:
         include_checkbox: "Include %{name}"

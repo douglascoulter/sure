@@ -4,6 +4,10 @@ class BalanceSheet::NetWorthBreakdownSeriesBuilder
   INTERVAL = "1 month"
   CACHE_VERSION = "v2"
 
+  # One account group's part in a change of net worth. +change+ is signed by
+  # its effect, so debt that grew is negative.
+  Movement = Data.define(:name, :color, :change)
+
   def initialize(family, user: nil)
     @family = family
     @user = user
@@ -27,6 +31,21 @@ class BalanceSheet::NetWorthBreakdownSeriesBuilder
         end
       }
     end
+  end
+
+  # The account groups that moved net worth over the period, largest first.
+  def movements(period:)
+    points = breakdown_series(period: period)[:values]
+    return [] if points.size < 2
+
+    before = points.first[:groups]
+    points.last[:groups].zip(before).filter_map do |after, start|
+      change = after[:value] - start[:value]
+      change = -change if after[:classification] == "liability"
+      next if change.for_display.zero?
+
+      Movement.new(name: after[:name], color: after[:color], change: change)
+    end.sort_by { |movement| -movement.change.amount.abs }
   end
 
   private
