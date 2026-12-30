@@ -1,0 +1,48 @@
+<%# locals: (runway:) %>
+
+<% tone, outlook = planning_outlook(runway.months) %>
+<% strip_limit = 24 %>
+<% source_classes = { severance: "bg-info", investments: "bg-warning", emergency_fund: "bg-success", nil => "bg-surface-inset border border-secondary" } %>
+
+<%= render DS::Card.new(id: "layoff-runway", class: "space-y-4") do %>
+  <%= render DS::Alert.new(variant: tone, message: t(".outlook.#{outlook}")) %>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+    <%= render DS::Stat.new(label: t(".runway"), value: planning_runway(runway.months), size: :xl,
+                            hint: (t(".until", month: planning_month(Date.current >> runway.months.floor)) if !runway.indefinite? && runway.months.positive?)) %>
+    <%= render DS::Stat.new(label: t(".monthly_spend"), value: planning_money(runway.monthly_spend), value_class: "privacy-sensitive",
+                            hint: (t(".drain", amount: planning_money(runway.drain(0))) if runway.use_unemployment && runway.unemployment.positive? && runway.unemployment_months.positive?),
+                            hint_class: "privacy-sensitive") %>
+    <%= render DS::Stat.new(label: t(".funds"), value: planning_money(runway.funds), value_class: "privacy-sensitive") %>
+  </div>
+
+  <% schedule = runway.schedule(limit: strip_limit) %>
+  <% if schedule.any? %>
+    <div class="space-y-2">
+      <h2 class="text-xs text-secondary"><%= t(".strip") %></h2>
+      <ol class="flex flex-wrap gap-1">
+        <% schedule.each do |month| %>
+          <% source = month.source ? t(".sources.#{month.source}") : t(".sources.covered") %>
+          <% description = t(month.on_unemployment ? ".strip_month_unemployment" : ".strip_month", number: month.number, source: source) %>
+          <li class="w-6 h-8 rounded-md flex items-end justify-center pb-1 <%= source_classes.fetch(month.source) %>" title="<%= description %>">
+            <span class="sr-only"><%= description %></span>
+            <% if month.on_unemployment %>
+              <span class="w-1.5 h-1.5 rounded-full bg-container" aria-hidden="true"></span>
+            <% end %>
+          </li>
+        <% end %>
+      </ol>
+      <ul class="flex flex-wrap gap-3 text-xs text-secondary" aria-hidden="true">
+        <% source_classes.each do |key, classes| %>
+          <li class="flex items-center gap-1">
+            <span class="w-3 h-3 rounded-sm <%= classes %>"></span><%= t(".sources.#{key || 'covered'}") %>
+          </li>
+        <% end %>
+        <li><%= t(".dot_legend") %></li>
+      </ul>
+      <% if !runway.indefinite? && runway.months > strip_limit %>
+        <p class="text-xs text-secondary"><%= t(".more_months", count: (runway.months - strip_limit).ceil) %></p>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

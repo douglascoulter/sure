@@ -1,0 +1,7 @@
+<%= render DS::Card.new(id: "planning-tools-card", class: "space-y-3") do %>
+  <h2 class="text-sm font-medium text-primary"><%= t("planning.nav.label") %></h2>
+  <div class="flex flex-wrap gap-2">
+    <%= render DS::Link.new(text: t("planning.nav.layoff"), href: planning_layoff_path, variant: "secondary") %>
+    <%= render DS::Link.new(text: t("planning.nav.purchase_fund"), href: planning_purchase_fund_path, variant: "secondary") %>
+  </div>
+<% end %>

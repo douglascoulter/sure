@@ -1,0 +1,13 @@
+<%# locals: (title:, subtitle:, current:) %>
+
+<header class="space-y-3">
+  <div>
+    <h1 class="text-2xl font-semibold text-primary"><%= title %></h1>
+    <p class="text-sm text-secondary mt-1"><%= subtitle %></p>
+  </div>
+
+  <%= render DS::SegmentedControl.new(aria_label: t("planning.nav.label")) do |control| %>
+    <% control.with_segment(t("planning.nav.layoff"), href: planning_layoff_path, active: current == :layoff) %>
+    <% control.with_segment(t("planning.nav.purchase_fund"), href: planning_purchase_fund_path, active: current == :purchase_fund) %>
+  <% end %>
+</header>

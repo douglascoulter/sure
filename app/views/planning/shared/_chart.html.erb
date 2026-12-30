@@ -1,0 +1,7 @@
+<%# locals: (id:, series:, label:) %>
+
+<%= tag.div id: id,
+            class: "w-full h-64 privacy-sensitive",
+            role: "img",
+            aria: { label: label },
+            data: { controller: "time-series-chart", time_series_chart_data_value: series.to_json } %>

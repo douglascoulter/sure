@@ -1,0 +1,123 @@
+<%# locals: (plan:, runway:) %>
+
+<% auto = { auto_submit_form_target: "auto" } %>
+
+<%= styled_form_with url: planning_layoff_path, method: :patch, scope: :layoff, id: "layoff-settings",
+                     class: "space-y-4", data: { controller: "auto-submit-form" } do |f| %>
+  <%= render DS::Card.new(class: "space-y-4") do %>
+    <h2 class="text-sm font-medium text-primary"><%= t(".levers") %></h2>
+
+    <% { "use_emergency_fund" => runway.emergency_fund,
+         "use_severance" => runway.severance,
+         "use_unemployment" => runway.unemployment,
+         "use_investments" => runway.investments }.each do |lever, amount| %>
+      <%# Only the amount is privacy-sensitive: blurring the row would also stop
+          its switch taking clicks. %>
+      <%= render DS::SettingRow.new(label: t(".#{lever}"),
+                                    hint: planning_lever_effect(runway, lever.to_sym).upcase_first,
+                                    label_id: "layoff-#{lever}-label") do |row| %>
+        <div class="flex items-center gap-3">
+          <span class="text-sm tabular-nums text-secondary privacy-sensitive"><%= planning_money(amount) %></span>
+          <%= f.toggle lever, { checked: plan.lever?(lever), data: auto, "aria-labelledby": row.label_id, "aria-describedby": row.hint_id } %>
+        </div>
+      <% end %>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "space-y-4") do %>
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-sm font-medium text-primary"><%= t(".cutbacks") %></h2>
+      <p class="text-xs text-secondary privacy-sensitive">
+        <%= runway.monthly_saving.positive? ? t(".saving", amount: planning_money(runway.monthly_saving)) : t(".full_spend") %>
+      </p>
+    </div>
+
+    <% if plan.bucket_total("discretionary").zero? %>
+      <p class="text-xs text-secondary"><%= t(".nothing_discretionary") %></p>
+    <% end %>
+
+    <%= render DS::SegmentedControl.new(full_width: true, aria_label: t(".presets_label")) do |control| %>
+      <% Planning::LayoffPlan::PRESETS.each_key do |preset| %>
+        <% control.with_segment(t(".presets.#{preset}"), active: plan.preset == preset, type: "submit", name: "layoff[preset]", value: preset) %>
+      <% end %>
+    <% end %>
+
+    <%= f.select :cut_discretionary,
+                 (0..Planning::LayoffPlan::MAX_CUT_DISCRETIONARY).step(5).map { |percent| [ number_to_percentage(percent, precision: 0), percent ] },
+                 { label: t(".cut_discretionary"), selected: plan.cut_discretionary }, { data: auto } %>
+    <%= f.select :cut_needs,
+                 (0..Planning::LayoffPlan::MAX_CUT_NEEDS).step(5).map { |percent| [ number_to_percentage(percent, precision: 0), percent ] },
+                 { label: t(".cut_needs"), selected: plan.cut_needs }, { data: auto } %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "space-y-4") do %>
+    <h2 class="text-sm font-medium text-primary"><%= t(".figures", currency: plan.currency) %></h2>
+
+    <%= f.number_field :unemployment, label: t(".unemployment"), value: plan.settings["unemployment"], min: 0, step: "any", data: auto %>
+    <%= f.number_field :unemployment_months, label: t(".unemployment_months"), value: plan.unemployment_months,
+                       min: 0, max: Planning::LayoffPlan::MAX_UNEMPLOYMENT_MONTHS, step: 1, data: auto %>
+    <%= f.number_field :severance, label: t(".severance"), value: plan.settings["severance"], min: 0, step: "any", data: auto %>
+    <%= f.number_field :investments, label: t(".investments"), value: plan.settings["investments"], min: 0, step: "any", data: auto %>
+    <p class="text-xs text-secondary privacy-sensitive"><%= t(".investments_hint", amount: planning_money(plan.taxable_investments)) %></p>
+  <% end %>
+
+  <%= render DS::Card.new(class: "space-y-3") do %>
+    <div class="flex items-center justify-between gap-2">
+      <h2 class="text-sm font-medium text-primary"><%= t(".emergency_fund") %></h2>
+      <p class="text-sm font-medium text-primary tabular-nums privacy-sensitive"><%= planning_money(plan.emergency_fund) %></p>
+    </div>
+    <p class="text-xs text-secondary"><%= t(".emergency_fund_hint") %></p>
+
+    <%= hidden_field_tag "layoff[account_ids][]", "", id: nil %>
+    <% plan.cash_accounts.each do |account| %>
+      <label class="flex items-center gap-2 text-sm text-primary">
+        <%= check_box_tag "layoff[account_ids][]", account.id, plan.account_ids.include?(account.id),
+                          id: "layoff_account_#{account.id}", class: "checkbox checkbox--light", data: auto %>
+        <span class="min-w-0 flex-1 truncate"><%= account.name %></span>
+        <span class="tabular-nums text-secondary privacy-sensitive"><%= planning_money(plan.balances.amount_for(account)) %></span>
+      </label>
+    <% end %>
+    <% if plan.cash_accounts.empty? %>
+      <p class="text-sm text-secondary"><%= t(".no_accounts") %></p>
+    <% end %>
+  <% end %>
+
+  <%= render DS::Card.new(class: "space-y-3") do %>
+    <h2 class="text-sm font-medium text-primary"><%= t(".spending") %></h2>
+
+    <%= f.select :spending_source,
+                 Planning::LayoffPlan::SPENDING_SOURCES.map { |source| [ t(".sources.#{source}"), source ] },
+                 { label: t(".spending_source"), selected: plan.spending_source }, { data: auto } %>
+
+    <dl class="text-sm space-y-1">
+      <% %w[needs discretionary fixed].each do |bucket| %>
+        <div class="flex justify-between gap-2">
+          <dt class="text-secondary"><%= t(".buckets.#{bucket}") %></dt>
+          <dd class="tabular-nums text-primary privacy-sensitive"><%= planning_money(plan.bucket_total(bucket)) %></dd>
+        </div>
+      <% end %>
+    </dl>
+
+    <% if plan.lines.any? %>
+      <div class="space-y-3 pt-3">
+        <h3 class="text-sm font-medium text-primary"><%= t(".categorize", count: plan.lines.size) %></h3>
+        <p class="text-xs text-secondary"><%= t(".categorize_hint") %></p>
+        <% plan.lines.each do |line| %>
+          <div class="flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p id="layoff-line-<%= line.key %>" class="text-sm text-primary truncate"><%= line.name %></p>
+              <p class="text-xs text-secondary tabular-nums privacy-sensitive"><%= planning_money(line.amount) %></p>
+            </div>
+            <%= select_tag "layoff[buckets][#{line.key}]",
+                           options_for_select(Planning::LayoffPlan::BUCKETS.map { |bucket| [ t(".buckets.#{bucket}"), bucket ] }, line.bucket),
+                           id: "layoff_bucket_#{line.key}",
+                           class: "text-sm rounded-md bg-container text-primary border border-secondary",
+                           aria: { labelledby: "layoff-line-#{line.key}" }, data: auto %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <noscript><%= f.submit t(".save") %></noscript>
+<% end %>

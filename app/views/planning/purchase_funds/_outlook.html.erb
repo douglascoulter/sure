@@ -1,0 +1,21 @@
+<%# locals: (fund:, projection:) %>
+
+<% shortfall = projection.first_shortfall %>
+<% lowest = projection.lowest %>
+
+<%= render DS::Card.new(id: "purchase-fund-outlook", class: "space-y-4") do %>
+  <% if shortfall %>
+    <div data-shortfall>
+      <%= render DS::Alert.new(variant: :destructive, message: t(".shortfall", month: planning_month(shortfall.month))) %>
+    </div>
+  <% end %>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+    <%= render DS::Stat.new(label: t(".balance"), value: planning_money(projection.balance), value_class: "privacy-sensitive") %>
+    <%= render DS::Stat.new(label: t(".contribution"), value: planning_money(projection.contribution), value_class: "privacy-sensitive") %>
+    <%= render DS::Stat.new(label: t(".planned"), value: planning_money(projection.total_planned), value_class: "privacy-sensitive",
+                            hint: t(".upcoming", count: projection.upcoming.size)) %>
+    <%= render DS::Stat.new(label: t(".lowest"), value: planning_money(lowest.balance), value_class: "privacy-sensitive",
+                            tone: shortfall ? :warning : :success, hint: planning_month(lowest.month)) %>
+  </div>
+<% end %>

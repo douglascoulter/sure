@@ -1,0 +1,35 @@
+<div class="@container space-y-6 pb-6 lg:pb-12">
+  <%= render "planning/shared/header", title: t(".title"), subtitle: t(".subtitle"), current: :purchase_fund %>
+
+  <% if @fund.unconverted_accounts.any? %>
+    <%= render DS::Alert.new(variant: :warning, message: t("planning.unconverted", count: @fund.unconverted_accounts.size)) %>
+  <% end %>
+
+  <div class="grid grid-cols-1 @4xl:grid-cols-3 gap-4 items-start">
+    <div class="order-2 @4xl:order-1 min-w-0 space-y-4">
+      <%= render "planning/purchase_funds/settings", fund: @fund %>
+      <%= render "planning/purchase_funds/purchases", fund: @fund, purchases: @purchases %>
+    </div>
+
+    <div class="order-1 @4xl:order-2 @4xl:col-span-2 min-w-0 space-y-4">
+      <%= render "planning/purchase_funds/outlook", fund: @fund, projection: @projection %>
+
+      <%= render DS::Card.new do %>
+        <h2 class="text-sm font-medium text-primary mb-3"><%= t(".chart") %></h2>
+        <%= render "planning/shared/chart", id: "purchase-fund-chart", series: @series, label: t(".chart") %>
+      <% end %>
+
+      <%= render DS::Card.new(class: "space-y-3") do %>
+        <h2 class="text-sm font-medium text-primary"><%= t(".months") %></h2>
+        <%= render DS::Table.new(rows: @projection.rows, id: "purchase-fund-months", inset: true, sticky_header: true, label: t(".months"),
+                                 row_class: ->(row) { "bg-destructive/10" if row.balance.negative? }) do |table| %>
+          <% table.with_column(t(".columns.month"), row_header: true) { |row| planning_month(row.month) } %>
+          <% table.with_column(t(".columns.added"), numeric: true, class: "privacy-sensitive") { |row| planning_money(row.added) } %>
+          <% table.with_column(t(".columns.purchases")) { |row| row.purchases.map(&:name).to_sentence } %>
+          <% table.with_column(t(".columns.spent"), numeric: true, class: "privacy-sensitive") { |row| planning_money(row.spent) } %>
+          <% table.with_column(t(".columns.balance"), numeric: true, class: "privacy-sensitive") { |row| planning_money(row.balance) } %>
+        <% end %>
+      <% end %>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,170 @@
+---
+en:
+  activemodel:
+    errors:
+      models:
+        planning/purchase:
+          attributes:
+            base:
+              too_many: You can plan at most %{count} purchases.
+  planning:
+    nav:
+      title: Forecast
+      label: Forecasting tools
+      layoff: Layoff simulator
+      purchase_fund: Big purchases
+    unconverted:
+      one: 1 account is not counted because it has no exchange rate for today.
+      other: "%{count} accounts are not counted because they have no exchange rate for today."
+    layoffs:
+      show:
+        title: Layoff simulator
+        subtitle: How long your money would last without your pay, and what would stretch it.
+        drawdown: Funds remaining
+        indefinite: Indefinitely
+        months:
+          one: "%{value} month"
+          other: "%{value} months"
+        effect:
+          none: makes no difference
+          "on": "adds %{value} months"
+          "off": "would add %{value} months"
+          on_indefinite: makes it last indefinitely
+          off_indefinite: would make it last indefinitely
+        no_spending:
+          budget: Your budget has no category amounts yet. Set up a budget, or switch the spending source to what you actually spent.
+          actual: There is no spending in the last 12 whole months to work from.
+      settings:
+        levers: Levers
+        use_emergency_fund: Use emergency fund
+        use_severance: Use severance
+        use_unemployment: Collect unemployment
+        use_investments: Sell investments
+        cutbacks: Cutbacks
+        saving: "Saving %{amount} a month"
+        full_spend: Spending as today
+        presets_label: Cutback presets
+        nothing_discretionary: No spending is marked discretionary yet. Sort your categories below for that cut to count.
+        presets:
+          normal: Normal
+          trim: Trim
+          ramen: Ramen
+          bunker: Bunker
+        cut_discretionary: Cut discretionary spending by
+        cut_needs: Trim needs by
+        figures: "Your figures (%{currency})"
+        unemployment: Unemployment benefit a month
+        unemployment_months: Months the benefit lasts
+        severance: Severance lump sum
+        investments: Investment sales, after tax
+        investments_hint: "Your taxable investment accounts hold %{amount} before tax."
+        emergency_fund: Emergency fund
+        emergency_fund_hint: Tick the accounts you would draw on.
+        no_accounts: You have no cash accounts yet.
+        spending: Monthly spending
+        spending_source: Take spending from
+        sources:
+          budget: This month's budget
+          actual: Average actual spending, last 12 months
+        buckets:
+          needs: Needs
+          discretionary: Discretionary
+          fixed: Fixed, never cut
+          excluded: Leave out
+        categorize:
+          one: Sort 1 category
+          other: "Sort %{count} categories"
+        categorize_hint: Mark your mortgage or rent as fixed, and leave out saving and investing.
+        save: Save
+      results:
+        outlook:
+          covered: Your money does not run out on these figures.
+          long: Over a year of breathing room.
+          solid: A healthy runway.
+          tight: A tight window. Cutbacks or another lever would help.
+          short: A short runway. Pull more levers or cut further.
+          none: Nothing is funding this plan yet.
+        runway: Runway
+        until: "Lasts until about %{month}"
+        monthly_spend: Monthly spending
+        drain: "%{amount} a month from funds while on unemployment"
+        funds: Available funds
+        strip: Month by month
+        strip_month: "Month %{number}: %{source}"
+        strip_month_unemployment: "Month %{number}: %{source}, with unemployment"
+        sources:
+          severance: Severance
+          investments: Investments
+          emergency_fund: Emergency fund
+          covered: Nothing drawn
+        dot_legend: A dot marks a month with unemployment.
+        more_months:
+          one: 1 more month not shown.
+          other: "%{count} more months not shown."
+      scenarios:
+        title: All combinations
+        with_fund: With unemployment and your emergency fund.
+        without_fund: With unemployment, leaving your emergency fund alone.
+        plan: Also using
+        runway: Runway
+        base: Nothing else
+        severance: severance
+        investments: investment sales
+        cuts: cutbacks
+        current: Current
+        load: Use this
+    purchase_funds:
+      show:
+        title: Big purchases
+        subtitle: A fund for trips and large one-off costs, month by month.
+        chart: Fund balance over time
+        months: Month by month
+        columns:
+          month: Month
+          added: Added
+          purchases: Purchases
+          spent: Spent
+          balance: Balance
+      settings:
+        title: The fund
+        account: Balance from
+        typed_balance: An amount I type
+        balance: "Balance now (%{currency})"
+        category: Monthly contribution from
+        typed_contribution: An amount I type
+        contribution: "Added each month (%{currency})"
+        not_budgeted: "%{category} has no amount in this month's budget, so nothing is added."
+        save: Save
+      purchases:
+        title: Planned purchases
+        add: Add
+        empty: Nothing planned yet. Add a trip or a big purchase.
+        past: Past, not counted
+        edit: Edit
+        delete: Delete
+        confirm_delete: "Delete %{name}?"
+      outlook:
+        shortfall: "The fund runs short in %{month}. Move a purchase later, trim it, or add more each month."
+        balance: Balance now
+        contribution: Added a month
+        planned: Planned spending
+        upcoming:
+          one: 1 upcoming purchase
+          other: "%{count} upcoming purchases"
+        lowest: Lowest balance
+    purchases:
+      new:
+        heading: Add a purchase
+      edit:
+        heading: Edit purchase
+      form:
+        name: What is it?
+        amount: "Cost (%{currency})"
+        month: Month
+        save: Save
+      create:
+        success: Purchase added
+      update:
+        success: Purchase saved
+      destroy:
+        success: Purchase deleted

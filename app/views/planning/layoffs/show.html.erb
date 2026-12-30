@@ -1,0 +1,28 @@
+<div class="@container space-y-6 pb-6 lg:pb-12">
+  <%= render "planning/shared/header", title: t(".title"), subtitle: t(".subtitle"), current: :layoff %>
+
+  <% if @plan.balances.unconverted.any? %>
+    <%= render DS::Alert.new(variant: :warning, message: t("planning.unconverted", count: @plan.balances.unconverted.size)) %>
+  <% end %>
+
+  <% if @runway.monthly_spend.zero? && @plan.lines.empty? %>
+    <%= render DS::Alert.new(variant: :info, message: t(".no_spending.#{@plan.spending_source}")) %>
+  <% end %>
+
+  <div class="grid grid-cols-1 @4xl:grid-cols-3 gap-4 items-start">
+    <div class="order-2 @4xl:order-1 min-w-0">
+      <%= render "planning/layoffs/settings", plan: @plan, runway: @runway %>
+    </div>
+
+    <div class="order-1 @4xl:order-2 @4xl:col-span-2 min-w-0 space-y-4">
+      <%= render "planning/layoffs/results", runway: @runway %>
+
+      <%= render DS::Card.new do %>
+        <h2 class="text-sm font-medium text-primary mb-3"><%= t(".drawdown") %></h2>
+        <%= render "planning/shared/chart", id: "layoff-drawdown-chart", series: @series, label: t(".drawdown") %>
+      <% end %>
+
+      <%= render "planning/layoffs/scenarios", plan: @plan, runway: @runway %>
+    </div>
+  </div>
+</div>

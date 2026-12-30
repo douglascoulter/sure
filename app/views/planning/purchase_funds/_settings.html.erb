@@ -1,0 +1,28 @@
+<%# locals: (fund:) %>
+
+<% auto = { auto_submit_form_target: "auto" } %>
+
+<%= render DS::Card.new do %>
+  <%= styled_form_with url: planning_purchase_fund_path, method: :patch, scope: :fund, id: "purchase-fund-settings",
+                       class: "space-y-4", data: { controller: "auto-submit-form" } do |f| %>
+    <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
+
+    <%= f.select :balance_account_id,
+                 [ [ t(".typed_balance"), "" ], *fund.accounts.map { |account| [ account.name, account.id ] } ],
+                 { label: t(".account"), selected: fund.account&.id.to_s }, { data: auto } %>
+    <% if fund.account.nil? %>
+      <%= f.number_field :balance, label: t(".balance", currency: fund.currency), value: fund.settings["balance"], min: 0, step: "any", data: auto %>
+    <% end %>
+
+    <%= f.select :contribution_category_id,
+                 [ [ t(".typed_contribution"), "" ], *fund.categories.map { |category| [ category.display_name, category.id ] } ],
+                 { label: t(".category"), selected: fund.category&.id.to_s }, { data: auto } %>
+    <% if fund.category.nil? %>
+      <%= f.number_field :contribution, label: t(".contribution", currency: fund.currency), value: fund.settings["contribution"], min: 0, step: "any", data: auto %>
+    <% elsif fund.contribution.zero? %>
+      <p class="text-xs text-warning"><%= t(".not_budgeted", category: fund.category.display_name) %></p>
+    <% end %>
+
+    <noscript><%= f.submit t(".save") %></noscript>
+  <% end %>
+<% end %>

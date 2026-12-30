@@ -1,0 +1,39 @@
+<%# locals: (fund:, purchases:) %>
+
+<%= render DS::Card.new(class: "space-y-3") do %>
+  <div class="flex items-center justify-between gap-2">
+    <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
+    <%= render DS::Link.new(text: t(".add"), variant: "secondary", size: "sm", icon: "plus",
+                            href: new_planning_purchase_fund_purchase_path, frame: :modal) %>
+  </div>
+
+  <% if purchases.any? %>
+    <ul class="space-y-2">
+      <% purchases.each do |purchase| %>
+        <li class="flex items-center justify-between gap-2" data-purchase-id="<%= purchase.id %>">
+          <div class="min-w-0">
+            <p class="text-sm text-primary truncate"><%= purchase.name %></p>
+            <p class="text-xs text-secondary">
+              <%= planning_month(purchase.date) %>
+              <% if purchase.date < fund.as_of.beginning_of_month %>
+                · <%= t(".past") %>
+              <% end %>
+            </p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-sm tabular-nums text-primary privacy-sensitive"><%= planning_money(purchase.amount.to_d) %></span>
+            <%= render DS::Menu.new do |menu| %>
+              <% menu.with_item(variant: "link", text: t(".edit"), icon: "pencil-line",
+                                href: edit_planning_purchase_fund_purchase_path(purchase.id), data: { turbo_frame: :modal }) %>
+              <% menu.with_item(variant: "button", text: t(".delete"), icon: "trash-2",
+                                href: planning_purchase_fund_purchase_path(purchase.id), method: :delete, destructive: true,
+                                confirm: t(".confirm_delete", name: purchase.name)) %>
+            <% end %>
+          </div>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="text-sm text-secondary"><%= t(".empty") %></p>
+  <% end %>
+<% end %>

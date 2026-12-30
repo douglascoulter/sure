@@ -1,0 +1,6 @@
+<%= render DS::Dialog.new do |dialog| %>
+  <% dialog.with_header(title: t(".heading")) %>
+  <% dialog.with_body do %>
+    <%= render "planning/purchases/form", purchase: @purchase, url: planning_purchase_fund_purchases_path, method: :post %>
+  <% end %>
+<% end %>

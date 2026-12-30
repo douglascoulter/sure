@@ -1,0 +1,13 @@
+<%# locals: (purchase:, url:, method:) %>
+
+<%= styled_form_with model: purchase, scope: :purchase, url: url, method: method, class: "space-y-4" do |f| %>
+  <% if purchase.errors.any? %>
+    <%= render "shared/form_errors", model: purchase %>
+  <% end %>
+
+  <%= f.text_field :name, label: t(".name"), required: true, maxlength: 100 %>
+  <%= f.number_field :amount, label: t(".amount", currency: Current.family.currency), min: "0.01", step: "0.01", required: true %>
+  <%= f.month_field :month, label: t(".month"), value: purchase.month, required: true %>
+
+  <%= f.submit t(".save") %>
+<% end %>

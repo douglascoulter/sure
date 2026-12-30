@@ -1,0 +1,34 @@
+<%# locals: (plan:, runway:) %>
+
+<% scenarios = plan.scenarios %>
+<% longest = [ 12, *scenarios.map { |scenario| scenario[:months] }.reject(&:infinite?) ].max %>
+<% cutting = plan.cut_discretionary.positive? || plan.cut_needs.positive? %>
+
+<%= render DS::Card.new(class: "space-y-3") do %>
+  <h2 class="text-sm font-medium text-primary"><%= t(".title") %></h2>
+  <p class="text-xs text-secondary"><%= t(runway.use_emergency_fund ? ".with_fund" : ".without_fund") %></p>
+
+  <%= render DS::Table.new(rows: scenarios, id: "layoff-scenarios", inset: true, label: t(".title")) do |table| %>
+    <% table.with_column(t(".plan"), row_header: true) do |scenario| %>
+      <% names = [ (t(".severance") if scenario[:severance]), (t(".investments") if scenario[:investments]), (t(".cuts") if scenario[:cut]) ].compact %>
+      <%= names.any? ? names.to_sentence.upcase_first : t(".base") %>
+      <% if runway.use_unemployment && scenario[:severance] == runway.use_severance && scenario[:investments] == runway.use_investments && scenario[:cut] == cutting %>
+        <span class="ml-1"><%= render DS::Pill.new(label: t(".current")) %></span>
+      <% end %>
+    <% end %>
+    <% table.with_column(t(".runway"), numeric: true) do |scenario| %>
+      <%= planning_runway(scenario[:months]) %>
+      <%= render DS::ProgressBar.new(percent: scenario[:months].infinite? ? 100 : scenario[:months] / longest * 100,
+                                     tone: scenario[:months] >= 6 ? :success : :destructive, class: "w-24 ml-auto mt-1") %>
+    <% end %>
+    <% table.with_column("", align: :right) do |scenario| %>
+      <% cuts = scenario[:cut] ? plan.scenario_cuts : Planning::LayoffPlan::PRESETS.fetch("normal") %>
+      <%= render DS::Button.new(
+        text: t(".load"), variant: "ghost", size: "sm", href: planning_layoff_path, method: :patch,
+        params: { layoff: cuts.merge("use_unemployment" => "1",
+                                     "use_severance" => scenario[:severance] ? "1" : "0",
+                                     "use_investments" => scenario[:investments] ? "1" : "0") }
+      ) %>
+    <% end %>
+  <% end %>
+<% end %>

@@ -95,5 +95,10 @@
 
       <%= render "budgets/budget_categories", budget: @budget %>
     <% end %>
+
+    <%# The Forecast rail entry is desktop only; this is the way in on a phone. %>
+    <div class="lg:hidden">
+      <%= render "planning/shared/plan_card" %>
+    </div>
   </div>
 </div>
