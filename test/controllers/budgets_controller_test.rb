@@ -275,6 +275,23 @@ class BudgetsControllerTest < ActionDispatch::IntegrationTest
     assert_select free_row, "dd.text-2xl", count: 1
   end
 
+  test "show adds sinking fund transfers to the month's total" do
+    family = @user.family
+    fund = family.accounts.create!(
+      owner: @user, name: "Sinking fund", currency: "USD", balance: 5000,
+      accountable: Depository.new(subtype: "savings")
+    )
+    Planning::PurchaseFund.new(@user, budget: nil).update(balance_account_id: fund.id)
+    budget = Budget.find_or_bootstrap(family, start_date: Date.current, user: @user)
+    budget.update!(budgeted_spending: 1000, currency: "USD")
+    create_transfer(from_account: fund, to_account: accounts(:depository), amount: 250)
+
+    get budget_url(budget)
+
+    assert_response :success
+    assert_includes response.body, "$1,000.00 budget + $250.00 from the sinking fund"
+  end
+
   private
     # A 100 line whose 90 bill was paid today: 90% spent, none of it outside bills.
     def gym_line

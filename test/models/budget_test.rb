@@ -347,7 +347,7 @@ class BudgetTest < ActiveSupport::TestCase
     standalone_budget_category.update!(budgeted_spending: 100, currency: family.currency)
 
     budget.stubs(:allocations_valid?).returns(true)
-    budget.stubs(:available_to_spend).returns(200)
+    budget.stubs(:left_to_spend).returns(200)
     budget.stubs(:budget_category_actual_spending).with(parent_budget_category).returns(63.11)
     budget.stubs(:budget_category_actual_spending).with(standalone_budget_category).returns(25)
     budget.stubs(:budget_category_actual_spending).with(budget.uncategorized_budget_category).returns(0)

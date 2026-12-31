@@ -9,6 +9,11 @@ en:
       new_budget: "New budget"
       of_budget: "of %{amount}"
       unused: "Unused"
+    sinking_fund_note:
+      added: "+%{draw} from the sinking fund"
+      breakdown: "%{budgeted} budget + %{draw} from the sinking fund"
+      none: "Nothing from the sinking fund this month"
+      set_up: "Count sinking fund transfers"
     budget_header:
       today: "Today"
     budget_nav:

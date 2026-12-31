@@ -37,26 +37,28 @@
     <h3 class="text-sm text-secondary mb-2"><%= t(".budgeted") %></h3>
 
     <span class="inline-block mb-2 text-xl font-medium text-primary privacy-sensitive">
-      <%= format_money(budget.budgeted_spending_money) %>
+      <%= format_money(budget.spending_limit_money) %>
     </span>
+
+    <%= render "budgets/sinking_fund_note", budget: budget, class_name: "mb-2" %>
 
     <div>
       <div class="flex h-1.5 mb-3 gap-1">
-        <% if budget.available_to_spend.negative? %>
-          <div class="rounded-md h-1.5 bg-inverse" style="width: <%= 100 - budget.overage_percent %>%"></div>
-          <div class="rounded-md h-1.5 bg-destructive" style="width: <%= budget.overage_percent %>%"></div>
+        <% if budget.left_to_spend.negative? %>
+          <div class="rounded-md h-1.5 bg-inverse" style="width: <%= 100 - budget.over_limit_percent %>%"></div>
+          <div class="rounded-md h-1.5 bg-destructive" style="width: <%= budget.over_limit_percent %>%"></div>
         <% else %>
-          <div class="rounded-md h-1.5 bg-inverse" style="width: <%= budget.percent_of_budget_spent %>%"></div>
-          <div class="rounded-md h-1.5 bg-surface-inset" style="width: <%= 100 - budget.percent_of_budget_spent %>%"></div>
+          <div class="rounded-md h-1.5 bg-inverse" style="width: <%= budget.percent_of_limit_spent %>%"></div>
+          <div class="rounded-md h-1.5 bg-surface-inset" style="width: <%= 100 - budget.percent_of_limit_spent %>%"></div>
         <% end %>
       </div>
       <div class="flex justify-between text-sm privacy-sensitive">
         <p class="text-secondary"><%= t(".spent", amount: format_money(budget.actual_spending_money)) %></p>
         <p class="font-medium">
-          <% if budget.available_to_spend.negative? %>
-            <span class="text-destructive"><%= t(".over", amount: format_money(budget.available_to_spend_money.abs)) %></span>
+          <% if budget.left_to_spend.negative? %>
+            <span class="text-destructive"><%= t(".over", amount: format_money(budget.left_to_spend_money.abs)) %></span>
           <% else %>
-            <span class="text-primary"><%= t(".left", amount: format_money(budget.available_to_spend_money)) %></span>
+            <span class="text-primary"><%= t(".left", amount: format_money(budget.left_to_spend_money)) %></span>
           <% end %>
         </p>
       </div>

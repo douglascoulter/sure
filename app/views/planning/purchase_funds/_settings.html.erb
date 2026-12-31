@@ -10,6 +10,7 @@
     <%= f.select :balance_account_id,
                  [ [ t(".typed_balance"), "" ], *fund.accounts.map { |account| [ account.name, account.id ] } ],
                  { label: t(".account"), selected: fund.account&.id.to_s }, { data: auto } %>
+    <p class="text-xs text-secondary"><%= t(".account_hint") %></p>
     <% if fund.account.nil? %>
       <%= f.number_field :balance, label: t(".balance", currency: fund.currency), value: fund.settings["balance"], min: 0, step: "any", data: auto %>
     <% end %>

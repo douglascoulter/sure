@@ -10,13 +10,13 @@
           <span><%= t(".spent") %></span>
         </div>
 
-        <div data-donut-chart-target="amount" class="mb-2 text-3xl font-medium privacy-sensitive whitespace-nowrap <%= budget.available_to_spend.negative? ? "text-destructive" : "text-primary" %>">
+        <div data-donut-chart-target="amount" class="mb-2 text-3xl font-medium privacy-sensitive whitespace-nowrap <%= budget.left_to_spend.negative? ? "text-destructive" : "text-primary" %>">
           <%= format_money(budget.actual_spending_money) %>
         </div>
 
         <% if editable %>
           <%= render DS::Link.new(
-            text: t(".of_budget", amount: budget.budgeted_spending_money.format),
+            text: t(".of_budget", amount: budget.spending_limit_money.format),
             variant: "secondary",
             icon: "pencil",
             icon_position: "right",
@@ -24,8 +24,10 @@
             href: edit_budget_path(budget, **budget_owner_query)
           ) %>
         <% else %>
-          <p class="text-secondary text-sm"><%= t(".of_budget", amount: budget.budgeted_spending_money.format) %></p>
+          <p class="text-secondary text-sm"><%= t(".of_budget", amount: budget.spending_limit_money.format) %></p>
         <% end %>
+
+        <%= render "budgets/sinking_fund_note", budget: budget, class_name: "mt-2 max-w-32 text-center", short: true %>
       <% else %>
         <div data-donut-chart-target="amount" class="text-subdued text-3xl mb-2 privacy-sensitive whitespace-nowrap">
           <span><%= format_money Money.new(0, budget.currency || budget.family.currency) %></span>
@@ -74,7 +76,7 @@
       <p class="text-sm text-secondary text-center mb-2"><%= t(".unused") %></p>
 
       <p data-donut-chart-target="amount" class="text-3xl font-medium text-primary privacy-sensitive whitespace-nowrap">
-        <%= format_money(budget.available_to_spend_money) %>
+        <%= format_money(budget.left_to_spend_money) %>
       </p>
     </div>
   </div>

@@ -1,0 +1,19 @@
+<%# locals: (budget:, class_name: nil, short: false) %>
+
+<% if budget.sinking_fund_account %>
+  <p class="text-xs text-secondary privacy-sensitive <%= class_name %>">
+    <% if budget.sinking_fund_draw.zero? %>
+      <%= t("budgets.sinking_fund_note.none") %>
+    <% elsif short %>
+      <%= t("budgets.sinking_fund_note.added", draw: format_money(budget.sinking_fund_draw_money)) %>
+    <% else %>
+      <%= t("budgets.sinking_fund_note.breakdown",
+            budgeted: format_money(budget.budgeted_spending_money),
+            draw: format_money(budget.sinking_fund_draw_money)) %>
+    <% end %>
+  </p>
+<% elsif budget.user_id.nil? || budget.user_id == Current.user.id %>
+  <p class="text-xs <%= class_name %>">
+    <%= link_to t("budgets.sinking_fund_note.set_up"), planning_purchase_fund_path, class: "text-link underline" %>
+  </p>
+<% end %>

@@ -11,7 +11,7 @@
     </span>
 
     <% if budget.initialized? %>
-      <% if budget.available_to_spend.negative? %>
+      <% if budget.left_to_spend.negative? %>
         <%= render DS::Pill.new(label: t("reports.budget_performance.status.over"), tone: :error, marker: false, icon: "alert-circle") %>
       <% elsif budget.near_limit? %>
         <%= render DS::Pill.new(label: t("reports.budget_performance.status.warning"), tone: :warning, marker: false, icon: "alert-triangle") %>
@@ -51,16 +51,19 @@
         <%= format_money(budget.actual_spending_money) %>
       </span>
       <span class="text-sm text-subdued privacy-sensitive">
-        <%= t(".of_total", total: format_money(budget.budgeted_spending_money)) %>
+        <%= t(".of_total", total: format_money(budget.spending_limit_money)) %>
       </span>
     </div>
-    <p class="text-xs text-subdued mt-1 mb-4">
-      <%= t(".days_left", count: budget.days_remaining) %> · <%= t(".percent_used", percent: budget.percent_of_budget_spent.round) %>
+    <p class="text-xs text-subdued mt-1">
+      <%= t(".days_left", count: budget.days_remaining) %> · <%= t(".percent_used", percent: budget.percent_of_limit_spent.round) %>
     </p>
+    <div class="mb-4">
+      <%= render "budgets/sinking_fund_note", budget: budget, class_name: "mt-1" %>
+    </div>
 
     <div class="h-1.5 bg-container-inset rounded-full overflow-hidden">
-      <div class="h-full rounded-full <%= budget.available_to_spend.negative? ? "bg-destructive" : "bg-inverse" %>"
-           style="inline-size: <%= budget.percent_of_budget_spent.clamp(0, 100).round(1) %>%"></div>
+      <div class="h-full rounded-full <%= budget.left_to_spend.negative? ? "bg-destructive" : "bg-inverse" %>"
+           style="inline-size: <%= budget.percent_of_limit_spent.clamp(0, 100).round(1) %>%"></div>
     </div>
 
     <% if top_budget_categories.any? %>

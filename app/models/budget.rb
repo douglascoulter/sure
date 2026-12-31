@@ -23,7 +23,7 @@ class Budget < ApplicationRecord
   monetize :budgeted_spending, :allocated_spending,
            :actual_spending, :available_to_spend, :available_to_allocate,
            :estimated_spending, :estimated_income, :actual_income, :remaining_expected_income,
-           :total_rolled_over
+           :total_rolled_over, :sinking_fund_draw, :spending_limit, :left_to_spend
 
   class << self
     # The owners whose budgets `user` can read, as `user_id` values: nil (the
@@ -439,8 +439,8 @@ class Budget < ApplicationRecord
       { color: bc.category.color, amount: budget_category_actual_spending(bc), id: bc.id }
     end
 
-    if available_to_spend.positive?
-      segments.push({ color: "var(--budget-unallocated-fill)", amount: available_to_spend, id: unused_segment_id })
+    if left_to_spend.positive?
+      segments.push({ color: "var(--budget-unallocated-fill)", amount: left_to_spend, id: unused_segment_id })
     end
 
     segments
@@ -505,6 +505,38 @@ class Budget < ApplicationRecord
     (actual_spending / budgeted_spending.to_f) * 100
   end
 
+  # --- The month as a whole ---
+  #
+  # What there is to spend is the plan plus what the sinking fund put in.
+  # Category lines and rollover stay on the plan alone.
+  def sinking_fund_account
+    sinking_fund.account
+  end
+
+  def sinking_fund_draw
+    @sinking_fund_draw ||= sinking_fund.amount
+  end
+
+  def spending_limit
+    (budgeted_spending || 0) + sinking_fund_draw
+  end
+
+  def left_to_spend
+    spending_limit - actual_spending
+  end
+
+  def percent_of_limit_spent
+    return 0 unless spending_limit > 0
+
+    (actual_spending / spending_limit.to_f) * 100
+  end
+
+  def over_limit_percent
+    return 0 unless left_to_spend.negative?
+
+    left_to_spend.abs / actual_spending.to_f * 100
+  end
+
   # The part of actual_spending that paid bills, line by line: a line's
   # refunds can bring its spending below its bills, and actual_spending only
   # counts what is left. Uncategorized spending is in actual_spending, so its
@@ -516,8 +548,8 @@ class Budget < ApplicationRecord
 
   # The rule each line follows (BudgetCategory#near_limit?), for the whole budget.
   def near_limit?
-    !available_to_spend.negative? && percent_of_budget_spent >= BudgetCategory::NEAR_LIMIT_PERCENT &&
-      BudgetCategory.near_limit_outside_bills?(spent: actual_spending, bills_paid: bills_paid, available: available_to_spend)
+    !left_to_spend.negative? && percent_of_limit_spent >= BudgetCategory::NEAR_LIMIT_PERCENT &&
+      BudgetCategory.near_limit_outside_bills?(spent: actual_spending, bills_paid: bills_paid, available: left_to_spend)
   end
 
   def overage_percent
@@ -602,6 +634,10 @@ class Budget < ApplicationRecord
       (@missing_cash_currencies ||= Set.new) << from_currency
       0.to_d
     end
+    def sinking_fund
+      @sinking_fund ||= Budget::SinkingFundDraw.new(self)
+    end
+
     def income_statement
       @income_statement ||= family.income_statement(user: current_user, accounts: income_statement_accounts)
     end
