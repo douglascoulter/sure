@@ -53,7 +53,7 @@
         <% end %>
       </div>
       <div class="flex justify-between text-sm privacy-sensitive">
-        <p class="text-secondary"><%= t(".spent", amount: format_money(budget.actual_spending_money)) %></p>
+        <p class="text-secondary"><%= t(".spent", amount: format_money(budget.overall_spending_money)) %></p>
         <p class="font-medium">
           <% if budget.left_to_spend.negative? %>
             <span class="text-destructive"><%= t(".over", amount: format_money(budget.left_to_spend_money.abs)) %></span>

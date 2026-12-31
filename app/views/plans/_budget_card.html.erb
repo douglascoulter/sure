@@ -48,7 +48,7 @@
   <% if budget.initialized? %>
     <div class="flex items-baseline gap-2">
       <span class="text-3xl font-medium text-primary tabular-nums privacy-sensitive">
-        <%= format_money(budget.actual_spending_money) %>
+        <%= format_money(budget.overall_spending_money) %>
       </span>
       <span class="text-sm text-subdued privacy-sensitive">
         <%= t(".of_total", total: format_money(budget.spending_limit_money)) %>

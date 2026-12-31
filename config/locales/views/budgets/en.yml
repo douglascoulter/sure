@@ -9,6 +9,7 @@ en:
       new_budget: "New budget"
       of_budget: "of %{amount}"
       unused: "Unused"
+      fund_covered: "Covered by the sinking fund"
     sinking_fund_note:
       added: "+%{draw} from the sinking fund"
       breakdown: "%{budgeted} budget + %{draw} from the sinking fund"

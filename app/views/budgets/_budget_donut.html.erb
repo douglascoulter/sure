@@ -11,7 +11,7 @@
         </div>
 
         <div data-donut-chart-target="amount" class="mb-2 text-3xl font-medium privacy-sensitive whitespace-nowrap <%= budget.left_to_spend.negative? ? "text-destructive" : "text-primary" %>">
-          <%= format_money(budget.actual_spending_money) %>
+          <%= format_money(budget.overall_spending_money) %>
         </div>
 
         <% if editable %>
@@ -71,6 +71,14 @@
         </div>
       </div>
     <% end %>
+
+    <div id="segment_fund_covered" class="hidden">
+      <p class="text-sm text-secondary text-center mb-2"><%= t(".fund_covered") %></p>
+
+      <p data-donut-chart-target="amount" class="text-3xl font-medium text-primary privacy-sensitive whitespace-nowrap">
+        <%= format_money([ budget.overall_spending_money - budget.actual_spending_money, Money.new(0, budget.currency) ].max) %>
+      </p>
+    </div>
 
     <div id="segment_unused" class="hidden">
       <p class="text-sm text-secondary text-center mb-2"><%= t(".unused") %></p>

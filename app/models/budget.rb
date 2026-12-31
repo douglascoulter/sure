@@ -23,7 +23,8 @@ class Budget < ApplicationRecord
   monetize :budgeted_spending, :allocated_spending,
            :actual_spending, :available_to_spend, :available_to_allocate,
            :estimated_spending, :estimated_income, :actual_income, :remaining_expected_income,
-           :total_rolled_over, :sinking_fund_draw, :spending_limit, :left_to_spend
+           :total_rolled_over, :sinking_fund_draw, :spending_limit, :left_to_spend,
+           :overall_spending
 
   class << self
     # The owners whose budgets `user` can read, as `user_id` values: nil (the
@@ -439,6 +440,10 @@ class Budget < ApplicationRecord
       { color: bc.category.color, amount: budget_category_actual_spending(bc), id: bc.id }
     end
 
+    # Spending the fund's deposits offset, so no category segment holds it.
+    covered = overall_spending - actual_spending
+    segments.push({ color: "var(--budget-unused-fill)", amount: covered, id: "fund_covered" }) if covered.positive?
+
     if left_to_spend.positive?
       segments.push({ color: "var(--budget-unallocated-fill)", amount: left_to_spend, id: unused_segment_id })
     end
@@ -521,20 +526,38 @@ class Budget < ApplicationRecord
     (budgeted_spending || 0) + sinking_fund_draw
   end
 
+  # actual_spending as if the fund had moved no money: what it deposited no
+  # longer offsets spending, and its own side of the move is not spending. Each
+  # category still nets its other refunds, as in net_category_totals.
+  def overall_spending
+    moved_out = sinking_fund.moved_out
+    moved_in = sinking_fund.moved_in
+    return actual_spending if moved_out.empty? && moved_in.empty?
+
+    keys = expense_totals_by_category.merge(income_totals_by_category)
+      .filter_map { |key, total| key unless total.category.subcategory? }
+
+    keys.sum do |key|
+      expense = (expense_totals_by_category[key]&.total || 0) - moved_out.fetch(key, 0)
+      income = (income_totals_by_category[key]&.total || 0) - moved_in.fetch(key, 0)
+      [ expense - income, 0 ].max
+    end
+  end
+
   def left_to_spend
-    spending_limit - actual_spending
+    spending_limit - overall_spending
   end
 
   def percent_of_limit_spent
     return 0 unless spending_limit > 0
 
-    (actual_spending / spending_limit.to_f) * 100
+    (overall_spending / spending_limit.to_f) * 100
   end
 
   def over_limit_percent
     return 0 unless left_to_spend.negative?
 
-    left_to_spend.abs / actual_spending.to_f * 100
+    left_to_spend.abs / overall_spending.to_f * 100
   end
 
   # The part of actual_spending that paid bills, line by line: a line's
@@ -549,7 +572,7 @@ class Budget < ApplicationRecord
   # The rule each line follows (BudgetCategory#near_limit?), for the whole budget.
   def near_limit?
     !left_to_spend.negative? && percent_of_limit_spent >= BudgetCategory::NEAR_LIMIT_PERCENT &&
-      BudgetCategory.near_limit_outside_bills?(spent: actual_spending, bills_paid: bills_paid, available: left_to_spend)
+      BudgetCategory.near_limit_outside_bills?(spent: overall_spending, bills_paid: bills_paid, available: left_to_spend)
   end
 
   def overage_percent
