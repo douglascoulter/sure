@@ -1,0 +1,64 @@
+<%# locals: (attention:, **args) %>
+<% row_class = "focus-ring flex items-center gap-3 rounded-lg p-2 hover:bg-container-hover" %>
+
+<div id="needs-attention" class="px-2 pb-2">
+  <% if attention.empty? %>
+    <div class="flex items-center gap-3 p-2">
+      <%= render DS::FilledIcon.new(icon: "check", hex_color: "var(--color-success)", size: "lg", rounded: true) %>
+      <p class="text-sm font-medium text-primary"><%= t(".all_clear") %></p>
+    </div>
+  <% else %>
+    <ul class="space-y-1">
+      <% attention.over_budget.each do |line| %>
+        <li>
+          <%= link_to budget_budget_category_path(line.budget, line), class: row_class, data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
+            <%= render DS::FilledIcon.new(icon: "circle-alert", hex_color: "var(--color-destructive)", size: "lg", rounded: true) %>
+            <span class="min-w-0 grow">
+              <span class="block text-sm font-medium text-primary"><%= t(".over_budget", category: line.category.display_name) %></span>
+              <span class="block truncate text-xs text-secondary privacy-sensitive"><%= t(".spent_of", spent: format_money(line.actual_spending_money), budget: format_money(Money.new(line.actual_spending + line.available_to_spend, line.currency))) %></span>
+            </span>
+            <span class="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-destructive privacy-sensitive"><%= t(".over_by", amount: format_money(line.available_to_spend_money.abs)) %></span>
+          <% end %>
+        </li>
+      <% end %>
+      <% if attention.more_over_budget_count.positive? %>
+        <li>
+          <%= link_to t(".more_over_budget", count: attention.more_over_budget_count), budgets_path, class: "focus-ring block rounded-lg px-2 py-1 text-xs font-medium text-secondary hover:text-primary", data: { turbo_frame: "_top" } %>
+        </li>
+      <% end %>
+
+      <% attention.bills.each do |bill| %>
+        <li>
+          <%= link_to bills_path, class: row_class, data: { turbo_frame: "_top" } do %>
+            <%= render DS::FilledIcon.new(icon: "receipt", hex_color: bill.overdue? ? "var(--color-destructive)" : "var(--color-info)", size: "lg", rounded: true) %>
+            <span class="min-w-0 grow">
+              <span class="block truncate text-sm font-medium text-primary privacy-sensitive"><%= bill.recurring_transaction.display_name %></span>
+              <span class="block truncate text-xs <%= bill.overdue? ? "text-destructive" : "text-secondary" %>">
+                <%= t(bill.overdue? ? ".overdue_since" : ".due_on", date: l(bill.effective_due_on, format: :short)) %>
+              </span>
+            </span>
+            <span class="shrink-0 whitespace-nowrap text-sm font-semibold tabular-nums text-primary privacy-sensitive"><%= format_money(bill.remaining_amount_money) %></span>
+          <% end %>
+        </li>
+      <% end %>
+      <% if attention.more_bills_count.positive? %>
+        <li>
+          <%= link_to t(".more_bills", count: attention.more_bills_count), bills_path, class: "focus-ring block rounded-lg px-2 py-1 text-xs font-medium text-secondary hover:text-primary", data: { turbo_frame: "_top" } %>
+        </li>
+      <% end %>
+
+      <% if attention.uncategorized_count.positive? %>
+        <li>
+          <%= link_to transactions_categorize_path, class: row_class, data: { turbo_frame: "_top" } do %>
+            <%= render DS::FilledIcon.new(icon: "tag", hex_color: "var(--color-warning)", size: "lg", rounded: true) %>
+            <span class="min-w-0 grow">
+              <span class="block text-sm font-medium text-primary"><%= t(".uncategorized", count: attention.uncategorized_count) %></span>
+              <span class="block truncate text-xs text-secondary"><%= t(".categorize") %></span>
+            </span>
+            <%= icon("arrow-right", size: "sm") %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</div>

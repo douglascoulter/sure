@@ -1,0 +1,43 @@
+<%# locals: (status:, **args) %>
+
+<div id="budget-status" class="px-2 pb-2">
+  <% if status.set_up? %>
+    <% budget = status.budget %>
+    <p class="px-2 pb-1 text-sm text-secondary privacy-sensitive">
+      <span class="text-2xl font-semibold tabular-nums <%= budget.left_to_spend.negative? ? "text-destructive" : "text-primary" %>"><%= format_money(budget.overall_spending_money) %></span>
+      <%= t(".of_budget", amount: format_money(budget.spending_limit_money)) %>
+    </p>
+
+    <ul class="space-y-1">
+      <% status.categories.each do |line| %>
+        <li>
+          <%= link_to budget_budget_category_path(budget, line), class: "focus-ring block rounded-lg p-2 space-y-1.5 hover:bg-container-hover", data: { turbo_frame: "drawer", turbo_prefetch: false } do %>
+            <span class="flex items-center gap-2 text-sm">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background-color: <%= line.category.color %>"></span>
+              <span class="min-w-0 grow truncate font-medium text-primary"><%= line.category.display_name %></span>
+              <% if line.over_budget? %>
+                <span class="shrink-0 whitespace-nowrap font-semibold tabular-nums text-destructive privacy-sensitive"><%= t(".over_by", amount: format_money(line.available_to_spend_money.abs)) %></span>
+              <% else %>
+                <span class="shrink-0 whitespace-nowrap tabular-nums text-secondary privacy-sensitive"><%= t(".left", amount: format_money(line.available_to_spend_money)) %></span>
+              <% end %>
+            </span>
+            <%= render DS::ProgressBar.new(
+              percent: line.bar_width_percent,
+              tone: line.bar_tone,
+              size: :md,
+              marker: line.pace&.percent,
+              marker_title: t("budget_categories.budget_category.pace.marker")
+            ) %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+
+    <%= link_to t(".view_all"), budgets_path, class: "focus-ring inline-block rounded-lg px-2 py-1 text-sm font-medium text-link", data: { turbo_frame: "_top" } %>
+  <% else %>
+    <div class="flex items-center justify-between gap-3 p-2">
+      <p class="text-sm text-secondary"><%= t(".not_set_up") %></p>
+      <%= render DS::Link.new(text: t(".set_up"), href: budgets_path, variant: "outline", size: "sm", frame: "_top") %>
+    </div>
+  <% end %>
+</div>

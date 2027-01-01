@@ -339,6 +339,13 @@ class BudgetCategory < ApplicationRecord
     [ percent_of_budget_spent, 100 ].min
   end
 
+  # The state the category's spending bar shows.
+  def bar_tone
+    return :destructive if over_budget?
+
+    near_limit? ? :warning : :success
+  end
+
   def over_budget?
     available_to_spend.negative?
   end

@@ -1,0 +1,72 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2027-01-01T20:20:00Z",
+  "title": "Design System: Sure",
+  "extensions": {
+    "shadows": [
+      {
+        "name": "shadow-border-md",
+        "value": "0 1px 3px rgba(11,11,11,.08), 0 16px 32px -16px rgba(11,11,11,.24), 0 0 0 1px rgba(11,11,11,.05)",
+        "purpose": "Dashboard cards."
+      },
+      {
+        "name": "shadow-border-xs",
+        "value": "0 1px 2px rgba(11,11,11,.06), 0 4px 12px -6px rgba(11,11,11,.12), 0 0 0 1px rgba(11,11,11,.05)",
+        "purpose": "Every other card and small raised element."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Dashboard card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "White lifted card.",
+      "html": "<section class=\"ds-card\"><h2>Net Worth</h2></section>",
+      "css": ".ds-card{background:#fff;border-radius:12px;padding:16px;font:600 16px Geist,system-ui,sans-serif;box-shadow:0 1px 3px rgba(11,11,11,.08),0 16px 32px -16px rgba(11,11,11,.24),0 0 0 1px rgba(11,11,11,.05)}"
+    },
+    {
+      "name": "Budget bar",
+      "kind": "custom",
+      "description": "State-colored progress with a today tick.",
+      "html": "<div class=\"ds-track\"><div class=\"ds-fill\"></div></div>",
+      "css": ".ds-track{height:10px;border-radius:999px;background:#E8EBEE;overflow:hidden}.ds-fill{height:100%;width:70%;border-radius:999px;background:#078C52}"
+    },
+    {
+      "name": "Trend pill",
+      "kind": "chip",
+      "description": "Net worth change.",
+      "html": "<span class=\"ds-pill\">+$1,240 (2.1%)</span>",
+      "css": ".ds-pill{display:inline-block;padding:4px 10px;border-radius:999px;font:600 14px 'Geist Mono',monospace;background:rgba(7,140,82,.12);color:#0b6a41}"
+    }
+  ],
+  "narrative": {
+    "overview": "The familiar finance-app look, finished carefully: white cards lifted off a cool grey ground, one green accent, and color that carries data or state.",
+    "keyCharacteristics": [
+      "Cards separate from the ground by shadow and a faint ring.",
+      "Green marks selection and good news.",
+      "Money figures lead their card and use tabular figures."
+    ],
+    "rules": [
+      {
+        "name": "The Never Color Alone Rule",
+        "body": "Every state also has words or an icon.",
+        "section": "colors"
+      }
+    ],
+    "dos": [
+      "Do change depth and ground through tokens.",
+      "Do pair color with words or an icon."
+    ],
+    "donts": [
+      "Don't add gradients to text or colored glows to cards.",
+      "Don't use green for decoration that means nothing.",
+      "Don't use raw palette classes or hex values in views."
+    ]
+  },
+  "designMdFingerprint": {
+    "algorithm": "sha256",
+    "normalization": "lf-v1",
+    "digest": "a90436774311ab73d92ae6e676010462f15cdfa77b3601db87baa709dcd7bef2"
+  }
+}

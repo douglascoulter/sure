@@ -1205,7 +1205,7 @@ class UserTest < ActiveSupport::TestCase
       "Should return false when collapsed_sections key is missing"
 
     # dashboard_section_order should return default order when key is missing
-    assert_equal %w[net_worth_chart month_summary insights_feed uncategorized cashflow_sankey outflows_donut balance_sheet],
+    assert_equal %w[net_worth_chart needs_attention budget_status month_summary insights_feed uncategorized cashflow_sankey outflows_donut balance_sheet],
       @user.dashboard_section_order,
       "Should return default order when section_order key is missing"
 

@@ -47,12 +47,50 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     get root_path
 
     assert_response :ok
-    assert_equal %w[net_worth_chart month_summary], css_select("section[data-section-key]").first(2).map { |section| section["data-section-key"] }
-    assert_select "#month-summary a", count: 4
+    assert_equal %w[net_worth_chart needs_attention budget_status month_summary], css_select("section[data-section-key]").first(4).map { |section| section["data-section-key"] }
+    assert_select "#month-summary a", count: 3
     assert_select "#month-summary a[href=?]", reports_path
     assert_select "#net-worth-chart", text: /#{I18n.t("pages.dashboard.net_worth_chart.debts")}/
     assert_select "p", text: /Spending/
     assert_select "p", text: I18n.t("pages.dashboard.subtitle"), count: 0
+  end
+
+  test "new attention widgets follow net worth in a saved order" do
+    @user.update_dashboard_preferences({ "section_order" => %w[balance_sheet net_worth_chart month_summary] })
+
+    get root_path
+
+    keys = css_select("section[data-section-key]").map { |section| section["data-section-key"] }
+    assert_equal %w[net_worth_chart needs_attention budget_status], keys[keys.index("net_worth_chart"), 3]
+  end
+
+  test "dashboard shows overspent budget lines and uncategorized transactions" do
+    Entry.uncategorized_transactions.destroy_all
+    create_transaction(account: accounts(:depository), name: "Unsorted", amount: 10)
+    budget = Budget.find_or_bootstrap(@family, start_date: Date.current, user: @user)
+    budget.update!(budgeted_spending: 500)
+    category = categories(:food_and_drink)
+    budget.budget_categories.find_by!(category: category).update_budgeted_spending!(50)
+    create_transaction(account: accounts(:depository), name: "Dinner", amount: 80, category: category)
+
+    get root_path
+
+    assert_select "#needs-attention", text: /#{I18n.t("pages.dashboard.needs_attention.over_budget", category: category.name)}/
+    assert_select "#needs-attention a[href=?]", transactions_categorize_path
+    assert_select "#budget-status [data-pace-marker]"
+    assert_select "#budget-status", text: /#{category.name}/
+  end
+
+  test "dashboard says when nothing needs attention and the budget is not set up" do
+    Entry.uncategorized_transactions.destroy_all
+    @family.budgets.destroy_all
+
+    assert_no_difference -> { Budget.count } do
+      get root_path
+    end
+
+    assert_select "#needs-attention", text: /#{I18n.t("pages.dashboard.needs_attention.all_clear")}/
+    assert_select "#budget-status a[href=?]", budgets_path
   end
 
   test "an empty dashboard offers an admin every way to start" do
@@ -409,7 +447,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "dashboard skips the data queries of hidden widgets" do
-    %w[cashflow_sankey outflows_donut cashflow_donut money_flow spending_trend].each { |key| @user.update_dashboard_section_hidden(key, true) }
+    %w[cashflow_sankey outflows_donut cashflow_donut money_flow spending_trend needs_attention budget_status].each { |key| @user.update_dashboard_section_hidden(key, true) }
     IncomeStatement.any_instance.expects(:income_totals).never
     IncomeStatement.any_instance.expects(:expense_totals).never
     IncomeStatement.any_instance.expects(:net_category_totals).never
@@ -442,10 +480,10 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "dashboard memoizes income statement period totals while rendering" do
-    # The cash flow rings have their own month, so they legitimately build a
-    # second period's totals; only the widgets sharing the dashboard period
-    # are under test here.
-    @user.update_dashboard_section_hidden("cashflow_donut", true)
+    # The cash flow rings and the budget widgets have their own month, so they
+    # legitimately build a second period's totals; only the widgets sharing the
+    # dashboard period are under test here.
+    %w[cashflow_donut needs_attention budget_status].each { |key| @user.update_dashboard_section_hidden(key, true) }
     income_statement = IncomeStatement.new(@family)
     IncomeStatement.stubs(:new).returns(income_statement)
 

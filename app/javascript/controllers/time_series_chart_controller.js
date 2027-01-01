@@ -497,11 +497,11 @@ export default class extends Controller {
       .append("stop")
       .attr("offset", 0)
       .attr("stop-color", this._trendColor)
-      .attr("stop-opacity", 0.06);
+      .attr("stop-opacity", 0.18);
 
     gradient
       .append("stop")
-      .attr("offset", 0.5)
+      .attr("offset", 1)
       .attr("stop-color", this._trendColor)
       .attr("stop-opacity", 0);
 

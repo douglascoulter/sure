@@ -1,3 +1,16 @@
-<%= tag.div **track_options do %>
-  <div class="<%= fill_classes %>" style="width: <%= percent %>%"></div>
+<% bar = capture do %>
+  <%= tag.div **track_options do %>
+    <div class="<%= fill_classes %>" style="width: <%= percent %>%"></div>
+  <% end %>
+<% end %>
+<% if marker %>
+  <div class="relative">
+    <%= bar %>
+    <span class="absolute -top-1 -bottom-1 w-0.5 -ms-px rounded-full bg-current text-primary"
+      style="inset-inline-start: <%= marker %>%"
+      title="<%= marker_title %>"
+      data-pace-marker></span>
+  </div>
+<% else %>
+  <%= bar %>
 <% end %>

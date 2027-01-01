@@ -19,15 +19,15 @@
   --color-link: var(--color-blue-600);
   --color-focus-ring: var(--color-alpha-black-700);
   --color-tertiary: var(--color-alpha-black-100);
-  --color-surface: var(--color-gray-50);
-  --color-surface-hover: var(--color-gray-100);
-  --color-surface-inset: var(--color-gray-100);
-  --color-surface-inset-hover: var(--color-gray-200);
+  --color-surface: #F1F3F5;
+  --color-surface-hover: #E8EBEE;
+  --color-surface-inset: #E8EBEE;
+  --color-surface-inset-hover: #DDE1E6;
   --color-container: var(--color-white);
   --color-container-hover: var(--color-gray-50);
   --color-container-inset: var(--color-gray-50);
   --color-container-inset-hover: var(--color-gray-100);
-  --color-nav-indicator: var(--color-black);
+  --color-nav-indicator: var(--color-success);
   --color-toggle-track: var(--color-gray-300);
   --color-destructive-subtle: var(--color-red-200);
   --color-gray-25: #FAFAFA;
@@ -212,9 +212,9 @@
   --utility-text-inverse: var(--color-white);
   --utility-text-secondary: var(--color-gray-500);
   --utility-text-subdued: var(--color-gray-400);
-  --utility-shadow-border-xs: var(--shadow-xs), 0px 0px 0px 1px var(--color-alpha-black-50);
+  --utility-shadow-border-xs: var(--shadow-xs), 0px 4px 12px -6px --alpha(var(--color-black) / 12%), 0px 0px 0px 1px var(--color-alpha-black-50);
   --utility-shadow-border-sm: var(--shadow-sm), 0px 0px 0px 1px var(--color-alpha-black-50);
-  --utility-shadow-border-md: var(--shadow-md), 0px 0px 0px 1px var(--color-alpha-black-50);
+  --utility-shadow-border-md: 0px 1px 3px 0px --alpha(var(--color-black) / 8%), 0px 16px 32px -16px --alpha(var(--color-black) / 24%), 0px 0px 0px 1px var(--color-alpha-black-50);
   --utility-shadow-border-lg: var(--shadow-lg), 0px 0px 0px 1px var(--color-alpha-black-50);
   --utility-shadow-border-xl: var(--shadow-xl), 0px 0px 0px 1px var(--color-alpha-black-50);
   --utility-border-primary: var(--color-alpha-black-300);
@@ -265,7 +265,7 @@
     --color-container-hover: var(--color-gray-800);
     --color-container-inset: var(--color-gray-800);
     --color-container-inset-hover: var(--color-gray-700);
-    --color-nav-indicator: var(--color-white);
+    --color-nav-indicator: var(--color-success);
     --color-toggle-track: var(--color-gray-700);
     --color-destructive-subtle: var(--color-red-800);
     --budget-unused-fill: var(--color-gray-500);
@@ -283,9 +283,9 @@
     --utility-text-inverse: var(--color-gray-900);
     --utility-text-secondary: var(--color-gray-300);
     --utility-text-subdued: var(--color-gray-400);
-    --utility-shadow-border-xs: var(--shadow-xs), 0px 0px 0px 1px var(--color-alpha-white-50);
+    --utility-shadow-border-xs: 0px 1px 2px 0px --alpha(var(--color-black) / 40%), 0px 6px 16px -8px --alpha(var(--color-black) / 60%), 0px 0px 0px 1px var(--color-alpha-white-100);
     --utility-shadow-border-sm: var(--shadow-sm), 0px 0px 0px 1px var(--color-alpha-white-50);
-    --utility-shadow-border-md: var(--shadow-md), 0px 0px 0px 1px var(--color-alpha-white-50);
+    --utility-shadow-border-md: 0px 1px 3px 0px --alpha(var(--color-black) / 50%), 0px 18px 36px -16px --alpha(var(--color-black) / 85%), 0px 0px 0px 1px var(--color-alpha-white-100);
     --utility-shadow-border-lg: var(--shadow-lg), 0px 0px 0px 1px var(--color-alpha-white-50);
     --utility-shadow-border-xl: var(--shadow-xl), 0px 0px 0px 1px var(--color-alpha-white-50);
     --utility-border-primary: var(--color-alpha-white-500);
@@ -359,7 +359,7 @@
 }
 
 @utility shadow-border-xs {
-  box-shadow: var(--shadow-xs), 0px 0px 0px 1px var(--color-alpha-black-50);
+  box-shadow: var(--shadow-xs), 0px 4px 12px -6px --alpha(var(--color-black) / 12%), 0px 0px 0px 1px var(--color-alpha-black-50);
   box-shadow: var(--utility-shadow-border-xs);
 }
 
@@ -369,7 +369,7 @@
 }
 
 @utility shadow-border-md {
-  box-shadow: var(--shadow-md), 0px 0px 0px 1px var(--color-alpha-black-50);
+  box-shadow: 0px 1px 3px 0px --alpha(var(--color-black) / 8%), 0px 16px 32px -16px --alpha(var(--color-black) / 24%), 0px 0px 0px 1px var(--color-alpha-black-50);
   box-shadow: var(--utility-shadow-border-md);
 }
 

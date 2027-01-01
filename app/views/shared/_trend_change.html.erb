@@ -1,16 +1,21 @@
-<%# locals: { trend:, comparison_label: nil } %>
+<%# locals: { trend:, comparison_label: nil, pill: false } %>
+<% pill = local_assigns[:pill] %>
+<%# The text leans toward the primary text color so it stays readable on its own tint. %>
+<% pill_style = "background-color: color-mix(in oklab, #{trend.color} 12%, transparent); color: color-mix(in oklab, #{trend.color} 75%, var(--utility-text-primary))" if pill %>
 
 <p class="text-sm privacy-sensitive" style="color: <%= trend.color %>">
   <% if trend.direction.flat? %>
     <%= t(".no_change") %><%= " #{comparison_label}" if defined?(comparison_label) && comparison_label.present? %>
   <% else %>
-    <span class="font-mono">
-      <%= trend.value.is_a?(Money) ? format_money(trend.value) : trend.value.round(2) %>
-    </span>
-    <% unless trend.percent.infinite? %>
-      <span class="font-mono">(<%= icon(trend.icon, size: "sm", color: "current", class: "mb-0.5 inline") %><%= trend.percent_formatted %>)</span>
+    <%= tag.span class: ("inline-block rounded-full px-2.5 py-1 font-semibold" if pill), style: pill_style do %>
+      <span class="font-mono">
+        <%= trend.value.is_a?(Money) ? format_money(trend.value) : trend.value.round(2) %>
+      </span>
+      <% unless trend.percent.infinite? %>
+        <span class="font-mono">(<%= icon(trend.icon, size: "sm", color: "current", class: "mb-0.5 inline") %><%= trend.percent_formatted %>)</span>
+      <% end %>
     <% end %>
-    <span class="text-secondary">
+    <span class="text-secondary <%= "whitespace-nowrap" if pill %>">
       <%= " #{comparison_label}" if defined?(comparison_label) && comparison_label.present? %>
     </span>
   <% end %>

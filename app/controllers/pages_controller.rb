@@ -13,6 +13,8 @@ class PagesController < ApplicationController
     # masonry can't backfill (dense placement needs a later card short enough
     # to fit beside it, and none is). Users who pair it manually can go half.
     "month_summary"      => { col_span: "full",   grow: false, min_height: 0 },
+    "needs_attention"    => { col_span: "single", grow: false, min_height: 0,   width_toggle: true },
+    "budget_status"      => { col_span: "single", grow: false, min_height: 0,   width_toggle: true },
     "insights_feed"      => { col_span: "full",   grow: false, min_height: 0, width_toggle: true },
     "uncategorized"      => { col_span: "full",   grow: false, min_height: 0, width_toggle: true },
     "cashflow_sankey"    => { col_span: "full",   grow: false, min_height: 384, width_toggle: true },
@@ -34,6 +36,10 @@ class PagesController < ApplicationController
 
   # Widgets that go above a saved order which doesn't include them yet.
   LEADING_DASHBOARD_SECTIONS = %w[month_summary insights_feed uncategorized].freeze
+
+  # Widgets that go right after net worth in a saved order which doesn't
+  # include them yet.
+  ATTENTION_DASHBOARD_SECTIONS = %w[needs_attention budget_status].freeze
 
   # Query params that shape what the dashboard shows without being saved
   # anywhere. Customize mode, the period picker and each widget's own month
@@ -182,6 +188,8 @@ class PagesController < ApplicationController
     def dashboard_section_builders
       {
         "month_summary" => -> { month_summary_section },
+        "needs_attention" => -> { needs_attention_section },
+        "budget_status" => -> { budget_status_section },
         "insights_feed" => -> { insights_feed_section },
         "uncategorized" => -> { uncategorized_section },
         "cashflow_sankey" => -> {
@@ -349,7 +357,6 @@ class PagesController < ApplicationController
         layout: section_layout("month_summary"),
         locals: {
           summary: month_summary,
-          uncategorized_count: uncategorized_count,
           drilldown_account_ids: month_summary_drilldown_account_ids
         },
         visible: @accounts.any?,
@@ -363,6 +370,43 @@ class PagesController < ApplicationController
     def month_summary_drilldown_account_ids
       counted = dashboard_income_statement.eligible_accounts.map { |account| account.id.to_s }
       counted.sort == Current.user.accessible_accounts.pluck(:id).map(&:to_s).sort ? nil : counted
+    end
+
+    # Read without bootstrapping, so looking at the dashboard never writes a
+    # budget.
+    def budget_status
+      @budget_status ||= BudgetStatus.new(Budget.find_existing(Current.family, start_date: Date.current, user: Current.user))
+    end
+
+    def needs_attention_section
+      attention = AttentionList.new(
+        budget_status: budget_status,
+        uncategorized_count: uncategorized_count,
+        user: Current.user,
+        include_bills: preview_features_enabled? && !Current.family.recurring_transactions_disabled?
+      )
+
+      {
+        key: "needs_attention",
+        title: "pages.dashboard.needs_attention.title",
+        partial: "pages/dashboard/needs_attention",
+        layout: section_layout("needs_attention"),
+        locals: { attention: attention },
+        visible: @accounts.any?,
+        collapsible: true
+      }
+    end
+
+    def budget_status_section
+      {
+        key: "budget_status",
+        title: "pages.dashboard.budget_status.title",
+        partial: "pages/dashboard/budget_status",
+        layout: section_layout("budget_status"),
+        locals: { status: budget_status },
+        visible: @accounts.any?,
+        collapsible: true
+      }
     end
 
     def uncategorized_count
@@ -434,7 +478,14 @@ class PagesController < ApplicationController
       keys = dashboard_section_builders.keys
       saved = Current.user.dashboard_section_order & keys
       unsaved = keys - saved
-      (unsaved & LEADING_DASHBOARD_SECTIONS) + saved + (unsaved - LEADING_DASHBOARD_SECTIONS)
+      leading = unsaved & LEADING_DASHBOARD_SECTIONS
+      attention = unsaved & ATTENTION_DASHBOARD_SECTIONS
+      order = leading + saved
+
+      after_net_worth = order.index("net_worth_chart")&.succ || leading.size
+      order.insert(after_net_worth, *attention)
+
+      order + (unsaved - leading - attention)
     end
 
     # Resolves a section's layout guardrails, applying the user's height preset
