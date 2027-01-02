@@ -5,6 +5,31 @@ class Settings::AppearancesControllerTest < ActionDispatch::IntegrationTest
     sign_in @user = users(:family_admin)
   end
 
+  test "standard is the default look" do
+    get settings_appearance_url
+
+    assert_select "html[data-look=standard]"
+    assert_select "input[name='user[look]'][value=standard][checked]"
+  end
+
+  test "switching the look changes the page and keeps other preferences" do
+    @user.update!(preferences: @user.preferences.to_h.merge("dashboard_two_column" => true))
+
+    patch settings_appearance_url, params: { user: { look: "banknote" } }
+    follow_redirect!
+
+    assert_select "html[data-look=banknote]"
+    assert_equal true, @user.reload.preferences["dashboard_two_column"]
+  end
+
+  test "an unknown look is ignored" do
+    @user.update!(preferences: @user.preferences.to_h.merge("look" => "banknote"))
+
+    patch settings_appearance_url, params: { user: { look: "neon" } }
+
+    assert_equal "banknote", @user.reload.look
+  end
+
   test "group by date toggle is hidden when compact table is disabled" do
     @user.update!(preferences: (@user.preferences || {}).merge("preview_features_enabled" => true, "transactions_compact" => false))
 

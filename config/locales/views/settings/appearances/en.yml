@@ -4,6 +4,12 @@ en:
     appearances:
       show:
         page_title: Appearance
+        look_title: Look
+        look_subtitle: Switch the colors and style of the app. Works with light and dark.
+        look_standard: Standard
+        look_standard_description: White cards on a cool grey page, with one green accent.
+        look_banknote: Banknote ink
+        look_banknote_description: Each section in its own ink color, with fine engraved linework.
         theme_title: Theme
         theme_subtitle: Choose a preferred theme for the app
         theme_dark: Dark

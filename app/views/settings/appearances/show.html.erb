@@ -28,6 +28,29 @@
   </div>
 <% end %>
 
+<%= settings_section title: t(".look_title"), subtitle: t(".look_subtitle") do %>
+  <%# A full page load, because the look is set on <html>, which Turbo Drive keeps. %>
+  <%= form_with url: settings_appearance_path, method: :patch, id: "look_form",
+        class: "grid gap-4 sm:grid-cols-2",
+        data: { turbo: false, controller: "auto-submit-form", auto_submit_form_trigger_event_value: "change" } do |form| %>
+    <% User::LOOKS.each do |look| %>
+      <label class="block cursor-pointer rounded-lg p-3 border border-secondary hover:bg-surface-hover [&:has(input:checked)]:bg-surface-hover [&:has(input:checked)]:border-primary">
+        <span class="look-swatch look-swatch--<%= look %>" aria-hidden="true">
+          <span class="look-swatch__rail"></span>
+          <span class="look-swatch__hero"></span>
+          <span class="look-swatch__card"></span>
+          <span class="look-swatch__card"></span>
+        </span>
+        <span class="flex items-center gap-2 mt-3">
+          <%= radio_button_tag "user[look]", look, @user.look == look, data: { auto_submit_form_target: "auto", autosubmit_trigger_event: "change" } %>
+          <span class="text-sm font-medium text-primary"><%= t(".look_#{look}") %></span>
+        </span>
+        <span class="block text-sm text-secondary mt-1"><%= t(".look_#{look}_description") %></span>
+      </label>
+    <% end %>
+  <% end %>
+<% end %>
+
 <%= settings_section title: t(".dashboard_title"), subtitle: t(".dashboard_subtitle") do %>
   <div>
     <%= styled_form_with model: @user, url: settings_appearance_path, method: :patch,

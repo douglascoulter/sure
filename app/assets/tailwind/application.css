@@ -4,6 +4,7 @@
 
 @import "./geist-font.css";
 @import "./geist-mono-font.css";
+@import "./archivo-font.css";
 
 @plugin "@tailwindcss/typography";
 @plugin "@tailwindcss/forms";
@@ -13,6 +14,7 @@
 @import "./date-picker-dark-mode.css";
 @import "./print-report.css";
 @import "./privacy-mode.css";
+@import "./looks/banknote.css";
 
 @layer components {
   .pcr-app{

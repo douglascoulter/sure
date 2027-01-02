@@ -1,6 +1,6 @@
 <% bar = capture do %>
   <%= tag.div **track_options do %>
-    <div class="<%= fill_classes %>" style="width: <%= percent %>%"></div>
+    <div class="<%= fill_classes %>" style="width: <%= percent %>%" data-look-part="meter-fill"></div>
   <% end %>
 <% end %>
 <% if marker %>

@@ -12,6 +12,9 @@ class Settings::AppearancesController < ApplicationController
   def update
     @user = Current.user
     @user.with_locked_preferences do |updated_prefs|
+      look = params.dig(:user, :look)
+      updated_prefs["look"] = look if User::LOOKS.include?(look)
+
       updated_prefs["show_split_grouped"] = params.dig(:user, :show_split_grouped) == "1" if params.dig(:user, :show_split_grouped)
       updated_prefs["dashboard_two_column"] = params.dig(:user, :dashboard_two_column) == "1" if params.dig(:user, :dashboard_two_column)
       updated_prefs["disable_modal_click_outside"] = params.dig(:user, :disable_modal_click_outside) == "1" if params.dig(:user, :disable_modal_click_outside)

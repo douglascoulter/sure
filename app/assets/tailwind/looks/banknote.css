@@ -1,0 +1,353 @@
+/*
+ * Banknote ink: an optional look chosen under Settings, Appearance.
+ * Everything is scoped to html[data-look="banknote"] except the swatches that
+ * preview each look. The rules are unlayered, so they win over utilities, and
+ * light-only values are written :not([data-theme="dark"]) so they never leak
+ * into dark mode.
+ */
+
+html[data-look="banknote"] {
+  --font-sans: 'Archivo', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bn-teal: #0d5c55;
+  --bn-blue: #2c3e8f;
+  --bn-violet: #6a2d6f;
+  --bn-ochre: #8a560b;
+  --bn-rail: #1d2a63;
+  --bn-rosette: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20200%20200%27%3E%3Cg%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-opacity=%27.24%27%20stroke-width=%27.8%27%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%280%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2815%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2830%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2845%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2860%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2875%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2890%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28105%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28120%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28135%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28150%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28165%20100%20100%29%27/%3E%3Ccircle%20cx=%27100%27%20cy=%27100%27%20r=%2744%27/%3E%3Ccircle%20cx=%27100%27%20cy=%27100%27%20r=%2798%27/%3E%3C/g%3E%3C/svg%3E");
+  --bn-rosette-hero: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20viewBox=%270%200%20200%20200%27%3E%3Cg%20fill=%27none%27%20stroke=%27%23bfe3da%27%20stroke-opacity=%27.24%27%20stroke-width=%27.8%27%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%280%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2815%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2830%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2845%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2860%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2875%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%2890%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28105%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28120%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28135%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28150%20100%20100%29%27/%3E%3Cellipse%20cx=%27100%27%20cy=%27100%27%20rx=%2796%27%20ry=%2734%27%20transform=%27rotate%28165%20100%20100%29%27/%3E%3Ccircle%20cx=%27100%27%20cy=%27100%27%20r=%2744%27/%3E%3Ccircle%20cx=%27100%27%20cy=%27100%27%20r=%2798%27/%3E%3C/g%3E%3C/svg%3E");
+  --bn-rail-wave: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2712%27%3E%3Cpath%20d=%27M0%206Q10%200%2020%206T40%206%27%20fill=%27none%27%20stroke=%27%23fff%27%20stroke-opacity=%27.1%27/%3E%3C/svg%3E");
+  font-family: var(--font-sans);
+}
+
+html[data-look="banknote"]:not([data-theme="dark"]) {
+  --bn-text: #17202a;
+  --bn-text-2: #47545d;
+  --bn-heading: #1d2a63;
+  --bn-good: #087443;
+  --bn-bad: #b42318;
+  --bn-ground-wave: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2748%27%20height=%2716%27%3E%3Cpath%20d=%27M0%208Q12%200%2024%208T48%208%27%20fill=%27none%27%20stroke=%27%230d5c55%27%20stroke-opacity=%27.13%27/%3E%3C/svg%3E");
+  --color-surface: #dfe9e4;
+  --color-surface-hover: #d2e0da;
+  --color-surface-inset: #d6e3dd;
+  --color-surface-inset-hover: #c7d8d1;
+  --color-container: #fff;
+  --color-container-hover: #eef5f2;
+  --color-container-inset: #eef4f1;
+  --color-container-inset-hover: #e1ece7;
+  --color-link: var(--bn-blue);
+  --color-nav-indicator: var(--bn-blue);
+  --utility-bg-inverse: var(--bn-rail);
+  --utility-bg-inverse-hover: #2c3e8f;
+  --utility-button-bg-primary: var(--bn-rail);
+  --utility-button-bg-primary-hover: #2c3e8f;
+  --utility-border-primary: rgb(29 42 99 / 28%);
+  --utility-border-secondary: rgb(29 42 99 / 18%);
+  --utility-shadow-border-xs: 0 1px 2px rgb(23 32 42 / 18%), 0 14px 24px -16px rgb(23 32 42 / 45%), 0 0 0 1px rgb(13 92 85 / 22%);
+  --utility-shadow-border-md: 0 1px 3px rgb(23 32 42 / 20%), 0 22px 34px -18px rgb(23 32 42 / 55%), 0 0 0 1px rgb(13 92 85 / 24%);
+}
+
+html[data-look="banknote"][data-theme="dark"] {
+  --bn-text: #fff;
+  --bn-text-2: #cfd6dc;
+  --bn-heading: #c3ccff;
+  --bn-good: #6ee7a8;
+  --bn-bad: #ff9d90;
+  --bn-ground-wave: url("data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2748%27%20height=%2716%27%3E%3Cpath%20d=%27M0%208Q12%200%2024%208T48%208%27%20fill=%27none%27%20stroke=%27%235fd0bd%27%20stroke-opacity=%27.09%27/%3E%3C/svg%3E");
+  --bn-rail: #151d4a;
+  --color-surface: #081210;
+  --color-surface-hover: #14231f;
+  --color-surface-inset: #1c2d29;
+  --color-surface-inset-hover: #243833;
+  --color-container: #111b1f;
+  --color-container-hover: #19262b;
+  --color-container-inset: #19262b;
+  --color-container-inset-hover: #223238;
+  --color-link: #9db0ff;
+  --color-nav-indicator: #9db0ff;
+  --utility-bg-inverse: #b9c5ff;
+  --utility-bg-inverse-hover: #d3daff;
+  --utility-button-bg-primary: #b9c5ff;
+  --utility-button-bg-primary-hover: #d3daff;
+  --utility-shadow-border-xs: 0 1px 2px rgb(0 0 0 / 50%), 0 14px 24px -14px rgb(0 0 0 / 80%), 0 0 0 1px rgb(95 208 189 / 24%);
+  --utility-shadow-border-md: 0 1px 3px rgb(0 0 0 / 55%), 0 22px 34px -18px rgb(0 0 0 / 90%), 0 0 0 1px rgb(95 208 189 / 28%);
+}
+
+html[data-look="banknote"] ::selection {
+  background: var(--bn-violet);
+  color: #fff;
+}
+
+/* Security-tint paper behind every page. */
+html[data-look="banknote"] [data-look-part="ground"] {
+  background-image: var(--bn-ground-wave);
+}
+
+html[data-look="banknote"] main h1 {
+  color: var(--bn-heading);
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+html[data-look="banknote"] main section:not([data-section-key]) h2 {
+  color: var(--bn-heading);
+  font-weight: 700;
+}
+
+/* Navigation printed in blue ink. */
+html[data-look="banknote"] :is([data-look-part="rail"], [data-look-part="bottom-nav"]) {
+  background: var(--bn-rail) var(--bn-rail-wave);
+  border-color: transparent;
+}
+
+html[data-look="banknote"] [data-look-part="rail"] {
+  box-shadow: 8px 0 24px -8px rgb(29 42 99 / 55%);
+  position: relative;
+  z-index: 15;
+}
+
+html[data-look="banknote"] [data-look-part="bottom-nav"] {
+  box-shadow: 0 -8px 20px -8px rgb(29 42 99 / 55%);
+}
+
+/* Text-heavy side panels sit on plain paper, without the wave. */
+html[data-look="banknote"] [data-look-part="sidebar"] {
+  background-color: var(--color-surface);
+  border-color: rgb(29 42 99 / 25%);
+}
+
+/* The logo prints in white on the blue ink. */
+html[data-look="banknote"] :is([data-look-part="rail"], [data-look-part="mobile-top"]) img[src*="logomark"] {
+  filter: brightness(0) invert(1);
+}
+
+html[data-look="banknote"] :is([data-look-part="rail"], [data-look-part="bottom-nav"]) [data-look-part="nav-item"],
+html[data-look="banknote"] [data-look-part="rail"] nav > div > a {
+  --utility-text-primary: #fff;
+  --utility-text-secondary: #d3daff;
+  --color-surface-hover: rgb(255 255 255 / 14%);
+  --color-container-inset-hover: rgb(255 255 255 / 14%);
+}
+
+html[data-look="banknote"] [data-look-part="rail"] ul [data-look-part="nav-item"] {
+  margin-inline: 6px;
+  padding-block: 6px;
+}
+
+html[data-look="banknote"] [data-look-part="nav-item"] > div:first-child > div:first-child {
+  display: none;
+}
+
+html[data-look="banknote"] [data-look-part="nav-item"] p {
+  padding-inline-start: 0;
+}
+
+html[data-look="banknote"] [data-look-part="nav-item"] > div:last-child {
+  padding-inline-start: 0;
+}
+
+html[data-look="banknote"] :is([data-look-part="rail"], [data-look-part="bottom-nav"]) [data-look-part="nav-item"][aria-current="page"] {
+  --utility-text-primary: var(--bn-rail);
+  --utility-text-secondary: var(--bn-rail);
+  --color-success: var(--bn-rail);
+  background: #fff;
+  box-shadow: 0 6px 14px rgb(0 0 0 / 35%);
+}
+
+html[data-look="banknote"] [data-look-part="bottom-nav"] [data-look-part="nav-item"] {
+  padding: 6px 10px 4px;
+  margin-block: 4px;
+}
+
+html[data-look="banknote"] [data-look-part="nav-item"][aria-current="page"] .bg-success\/10 {
+  background: transparent;
+}
+
+html[data-look="banknote"] [data-look-part="mobile-top"] {
+  background: var(--bn-rail) var(--bn-rail-wave);
+  box-shadow: 0 8px 20px -10px rgb(29 42 99 / 60%);
+}
+
+html[data-look="banknote"] [data-look-part="mobile-top"] > div > :is(button, a) {
+  --utility-text-primary: #fff;
+  --utility-text-secondary: #fff;
+  --color-container-inset-hover: rgb(255 255 255 / 14%);
+  color: #fff;
+}
+
+/* Each dashboard card carries its own ink as a header band. */
+html[data-look="banknote"] section[data-section-key] {
+  --bn-ink: var(--bn-blue);
+}
+
+html[data-look="banknote"] section:is([data-section-key="needs_attention"], [data-section-key="investment_summary"]) {
+  --bn-ink: var(--bn-violet);
+}
+
+html[data-look="banknote"] section:is([data-section-key="month_summary"], [data-section-key="balance_sheet"]) {
+  --bn-ink: var(--bn-teal);
+}
+
+html[data-look="banknote"] section:is([data-section-key="outflows_donut"], [data-section-key="uncategorized"]) {
+  --bn-ink: var(--bn-ochre);
+}
+
+html[data-look="banknote"] section[data-section-key] > [data-look-part="section-header"] {
+  min-height: 3.5rem;
+  color: #fff;
+  background: var(--bn-ink) var(--bn-rosette) right -2rem center / 11rem 11rem no-repeat;
+  border-radius: 0.75rem 0.75rem 0 0;
+}
+
+html[data-look="banknote"] section[data-section-key] > [data-look-part="section-header"]:has(button[aria-expanded="false"][data-dashboard-section-target="button"]) {
+  border-radius: 0.75rem;
+}
+
+html[data-look="banknote"] [data-look-part="section-header"] > div > :not(details),
+html[data-look="banknote"] [data-look-part="section-header"] > div > details > summary {
+  --utility-text-primary: #fff;
+  --utility-text-secondary: #fff;
+  --color-container-inset-hover: rgb(255 255 255 / 18%);
+}
+
+/*
+ * Net worth is the engraved note: teal field, inner frame, rosette. The card
+ * must stay unpositioned, or the chart's tooltip is placed relative to it and
+ * lands off screen.
+ */
+html[data-look="banknote"] section[data-section-key="net_worth_chart"] {
+  --utility-text-primary: #fff;
+  --utility-text-secondary: #cdeae3;
+  --utility-text-subdued: #b4d9d1;
+  --color-success: #b9f3cf;
+  --color-destructive: #ffc9bf;
+  --color-surface-inset: rgb(255 255 255 / 20%);
+  --color-container-inset-hover: rgb(255 255 255 / 16%);
+  color: #fff;
+  outline: 1px solid rgb(191 227 218 / 60%);
+  outline-offset: -6px;
+  background:
+    var(--bn-rosette-hero) right -8rem top -10rem / 23rem 23rem no-repeat,
+    linear-gradient(120deg, #0a4b46, #0f6a61 55%, #0a4a44);
+}
+
+html[data-look="banknote"] section[data-section-key="net_worth_chart"] > [data-look-part="section-header"] {
+  min-height: 0;
+  padding-top: 1rem;
+  background: none;
+}
+
+html[data-look="banknote"] #net-worth-chart .text-4xl {
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+html[data-look="banknote"] #net-worth-chart p[style] {
+  color: #fff !important;
+}
+
+/* The change pill sits on white, so it takes dark colors back. */
+html[data-look="banknote"] #net-worth-chart p[style] > span.rounded-full {
+  --color-success: #087443;
+  --color-destructive: #b42318;
+  --utility-text-primary: #10231f;
+  background-color: #fff !important;
+  border-radius: 4px;
+}
+
+html[data-look="banknote"] #net-worth-chart [aria-hidden="true"] > div[style] {
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 75%);
+}
+
+html[data-look="banknote"] #netWorthChart stop:not([stop-color*="gray"]) {
+  stop-color: #fff;
+}
+
+/* The part of the line after the pointer fades rather than turning grey. */
+html[data-look="banknote"] #netWorthChart stop[stop-color*="gray"] {
+  stop-color: rgb(255 255 255 / 40%);
+}
+
+html[data-look="banknote"] #netWorthChart path[stroke^="url("] {
+  stroke-width: 3.5;
+}
+
+/* Floating surfaces inside the note go back to the page's own colors. */
+html[data-look="banknote"] section[data-section-key="net_worth_chart"] :is(.chart-tooltip, [data-look-part="section-header"] details > div) {
+  --utility-text-primary: var(--bn-text);
+  --utility-text-secondary: var(--bn-text-2);
+  --utility-text-subdued: var(--bn-text-2);
+  --color-success: var(--bn-good);
+  --color-destructive: var(--bn-bad);
+  color: var(--bn-text);
+}
+
+html[data-look="banknote"] [data-look-part="section-header"] details > div {
+  color: var(--bn-text);
+}
+
+/* Meters are hatched like engraved shading. */
+html[data-look="banknote"] [data-look-part="meter-fill"] {
+  background-image: repeating-linear-gradient(115deg, transparent 0 3px, rgb(255 255 255 / 32%) 3px 5px);
+}
+
+html[data-look="banknote"] section:not([data-section-key="net_worth_chart"]) [data-look-part="meter-fill"].bg-success {
+  background-color: var(--bn-blue);
+}
+
+html[data-look="banknote"][data-theme="dark"] section:not([data-section-key="net_worth_chart"]) [data-look-part="meter-fill"].bg-success {
+  background-color: #8196f0;
+}
+
+/* Miniatures of each look for the picker under Settings, Appearance. */
+.look-swatch {
+  display: grid;
+  grid-template-columns: 1fr 3fr 3fr;
+  grid-template-rows: 3rem 2rem;
+  gap: 0.375rem;
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.look-swatch__rail {
+  grid-row: span 2;
+  border-radius: 0.25rem;
+}
+
+.look-swatch__hero {
+  grid-column: span 2;
+  border-radius: 0.25rem;
+}
+
+.look-swatch__card {
+  border-radius: 0.25rem;
+}
+
+.look-swatch--standard {
+  background: #f1f3f5;
+}
+
+.look-swatch--standard > span {
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 16%);
+}
+
+.look-swatch--banknote {
+  background: #dfe9e4;
+}
+
+.look-swatch--banknote .look-swatch__rail {
+  background: #1d2a63;
+}
+
+.look-swatch--banknote .look-swatch__hero {
+  background: linear-gradient(120deg, #0a4b46, #0f6a61);
+}
+
+.look-swatch--banknote .look-swatch__card {
+  background: linear-gradient(#6a2d6f 0 40%, #fff 40%);
+}
+
+.look-swatch--banknote .look-swatch__card:last-child {
+  background: linear-gradient(#2c3e8f 0 40%, #fff 40%);
+}

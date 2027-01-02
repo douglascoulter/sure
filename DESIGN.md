@@ -106,6 +106,16 @@ A column of cards with a 16px gap, two columns on very wide screens when the use
 - **Chart:** 2px line with a fill fading from 18% to nothing.
 - **Primary button:** stays near-black.
 
+## Looks
+
+Each user picks a look under Settings → Appearance, separately from light or dark. Everything else in this file describes **Standard**.
+
+**Banknote ink** (`app/assets/tailwind/looks/banknote.css`) is a stylesheet scoped to `html[data-look="banknote"]`: Archivo type, wave-printed paper, blue-ink navigation, a teal engraved net worth card and an ink header band with a rosette on each dashboard card. Views only supply `data-look-part` hooks. To add a look, add it to `User::LOOKS`, write its stylesheet, and give it a picker swatch and wording.
+
+- Keep figures on flat ground: linework stays in bands, margins and the corner of the net worth card.
+- Do not position the net worth card; the chart tooltip would be placed against it.
+- A new dashboard card takes the blue band unless the stylesheet names its ink.
+
 ## Do's and Don'ts
 
 ### Do:
